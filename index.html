@@ -417,16 +417,17 @@
   </div>
 
   <script>
-    // =========================================================================
-    // KONFIGURASI MONETAG DIRECT LINK
-    // Ganti URL di bawah ini dengan Direct Link Monetag Anda (mis. https://uplcm.com/...)
-    // =========================================================================
-    const MONETAG_DIRECT_LINK = "https://uplcm.com/4/8654321";
+    // Direct Link Monetag aktif Anda
+    const MONETAG_DIRECT_LINK = "https://uplcm.com/4/12443458";
 
     function openMonetagLink() {
       if (!MONETAG_DIRECT_LINK) return;
       try {
-        window.open(MONETAG_DIRECT_LINK, "_blank", "noopener,noreferrer");
+        if (tg && tg.openLink) {
+          tg.openLink(MONETAG_DIRECT_LINK);
+        } else {
+          window.open(MONETAG_DIRECT_LINK, "_blank", "noopener,noreferrer");
+        }
       } catch (_) {}
     }
 
@@ -502,7 +503,6 @@
     document.getElementById("select-formasi").addEventListener("change", renderPgPreview);
     renderPgPreview();
 
-    // Bank soal inti TWK, TIU, TKP (5 pilihan A-E standar CAT BKN)
     const CORE_TWK = [
       {
         subtes: "TWK",
@@ -729,7 +729,6 @@
       }
     ];
 
-    // Generator variasi soal dinamis agar mampu membentuk 110 soal CAT SKD penuh tanpa soal kembar persis
     function buildQuestionSet(mode) {
       const counts = mode === "full"
         ? { twk: 30, tiu: 35, tkp: 45 }
@@ -737,7 +736,6 @@
 
       const list = [];
 
-      // 1. Susun TWK
       for (let i = 0; i < counts.twk; i++) {
         const base = CORE_TWK[i % CORE_TWK.length];
         const paket = Math.floor(i / CORE_TWK.length) + 1;
@@ -747,7 +745,6 @@
         });
       }
 
-      // 2. Susun TIU (kombinasi soal inti + soal numerik/deret parametrik)
       for (let i = 0; i < counts.tiu; i++) {
         if (i < CORE_TIU.length) {
           list.push({ ...CORE_TIU[i] });
@@ -776,7 +773,6 @@
         }
       }
 
-      // 3. Susun TKP
       for (let i = 0; i < counts.tkp; i++) {
         const base = CORE_TKP[i % CORE_TKP.length];
         const paket = Math.floor(i / CORE_TKP.length) + 1;
@@ -965,7 +961,6 @@
       const totalMax = twkMax + tiuMax + tkpMax;
       const rule = FORMASI_RULES[examState.formasiKey];
 
-      // Skala kelulusan menyesuaikan mode (penuh 110 soal vs simulasi cepat 22 soal)
       const scale = examState.mode === "full" ? 1 : 0.2;
       const reqTwk = Math.round(rule.twkMin * scale);
       const reqTiu = Math.round(rule.tiuMin * scale);
@@ -1068,21 +1063,15 @@
       });
     }
 
-    // =========================================================================
-    // TOMBOL DOWNLOAD SERTIFIKAT PDF A4 + TRIGGER DIRECT LINK MONETAG
-    // =========================================================================
     document.getElementById("download-cert-btn").onclick = () => {
       if (!lastResultData) return;
 
-      // 1. Buka Direct Link Monetag saat peserta mengunduh sertifikat
       openMonetagLink();
 
-      // 2. Generate Sertifikat PDF A4 menggunakan jsPDF
       const { jsPDF } = window.jspdf;
       const doc = new jsPDF({ orientation: "landscape", unit: "mm", format: "a4" });
       const d = lastResultData;
 
-      // Bingkai luar & dalam elegan
       doc.setDrawColor(15, 23, 42);
       doc.setLineWidth(1.4);
       doc.rect(10, 10, 277, 190);
@@ -1090,7 +1079,6 @@
       doc.setLineWidth(0.6);
       doc.rect(14, 14, 269, 182);
 
-      // Header Sertifikat
       doc.setFont("helvetica", "bold");
       doc.setFontSize(12);
       doc.setTextColor(71, 85, 105);
@@ -1105,7 +1093,6 @@
       doc.setTextColor(100, 116, 139);
       doc.text(`Nomor Seri: ${d.certCode}  |  Tanggal Ujian: ${d.dateStr}`, 148.5, 48, { align: "center" });
 
-      // Identitas Peserta
       doc.setFontSize(12);
       doc.setTextColor(51, 65, 85);
       doc.text("Diberikan kepada peserta simulasi:", 148.5, 61, { align: "center" });
@@ -1121,7 +1108,6 @@
       doc.text(`Formasi Pilihan: ${d.formasiLabel}   |   Target: ${d.instansi}`, 148.5, 81, { align: "center" });
       doc.text(`Mode Ujian: ${d.modeLabel}`, 148.5, 88, { align: "center" });
 
-      // Tabel Rincian Nilai
       const startX = 48;
       const startY = 98;
       const colW = [65, 45, 45, 46];
@@ -1163,7 +1149,6 @@
         });
       });
 
-      // Status Akhir & Footer Verifikasi
       doc.setFont("helvetica", "bold");
       doc.setFontSize(13);
       doc.setTextColor(d.passedAll ? 22 : 185, d.passedAll ? 163 : 28, d.passedAll ? 74 : 28);
