@@ -3,84 +3,260 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Kuis Asah Otak Telegram</title>
+  <title>Kuis Asah Otak Sulit — Telegram Mini App</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
-      --bg: #0f172a;
-      --card: #1e293b;
+      --bg: #070d19;
+      --card: rgba(15, 23, 42, 0.92);
+      --card-border: rgba(148, 163, 184, 0.16);
       --text: #f8fafc;
       --muted: #94a3b8;
       --accent: #38bdf8;
+      --accent-2: #818cf8;
       --win: #22c55e;
       --lose: #ef4444;
+      --gold: #fbbf24;
     }
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+
+    * {
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
     body {
       margin: 0;
       padding: 16px;
-      background: var(--bg);
+      min-height: 100vh;
       color: var(--text);
+      background:
+        radial-gradient(circle at 15% 10%, rgba(56, 189, 248, 0.16), transparent 40%),
+        radial-gradient(circle at 85% 20%, rgba(129, 140, 248, 0.16), transparent 42%),
+        var(--bg);
+      overflow-x: hidden;
     }
-    .container { max-width: 480px; margin: 0 auto; }
+
+    .container {
+      max-width: 500px;
+      margin: 0 auto;
+    }
+
     .card {
       background: var(--card);
-      border-radius: 14px;
+      backdrop-filter: blur(10px);
+      border-radius: 16px;
       padding: 16px;
       margin-bottom: 14px;
-      border: 1px solid rgba(255,255,255,0.08);
+      border: 1px solid var(--card-border);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+      transition: transform 0.25s ease, border-color 0.25s ease;
     }
-    .top-bar { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .player-name {
+      font-weight: 700;
+      font-size: 15px;
+      letter-spacing: 0.2px;
+    }
+
+    .muted {
+      color: var(--muted);
+      font-size: 12.5px;
+      margin: 4px 0 0;
+    }
+
+    .stats-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
     .badge {
-      background: rgba(56, 189, 248, 0.15);
-      color: var(--accent);
+      background: linear-gradient(135deg, rgba(251, 191, 36, 0.2), rgba(245, 158, 11, 0.12));
+      color: var(--gold);
+      border: 1px solid rgba(251, 191, 36, 0.35);
       padding: 6px 12px;
       border-radius: 999px;
       font-weight: 700;
-      font-size: 14px;
+      font-size: 13.5px;
+      white-space: nowrap;
     }
-    .muted { color: var(--muted); font-size: 13px; margin: 4px 0 0; }
-    .question { font-size: 18px; font-weight: 600; margin: 12px 0 16px; line-height: 1.4; }
-    .options { display: grid; gap: 10px; }
+
+    .progress-wrap {
+      width: 100%;
+      height: 7px;
+      background: rgba(148, 163, 184, 0.15);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 10px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      border-radius: 999px;
+      transition: width 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .anim-enter {
+      animation: slideEnter 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    @keyframes slideEnter {
+      from {
+        opacity: 0;
+        transform: translateY(14px) scale(0.985);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    @keyframes popWin {
+      0% { transform: scale(1); }
+      45% { transform: scale(1.16); }
+      100% { transform: scale(1); }
+    }
+
+    @keyframes shakeLose {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-7px); }
+      40% { transform: translateX(7px); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(5px); }
+    }
+
+    @keyframes pulseBoost {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.35); }
+      50% { box-shadow: 0 0 18px 2px rgba(34, 197, 94, 0.25); }
+    }
+
+    .coin-pop {
+      animation: popWin 0.45s ease;
+    }
+
+    .opt-shake {
+      animation: shakeLose 0.38s ease;
+    }
+
+    .q-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .question {
+      font-size: 17px;
+      font-weight: 650;
+      margin: 10px 0 16px;
+      line-height: 1.48;
+    }
+
+    .options {
+      display: grid;
+      gap: 10px;
+    }
+
     button {
       width: 100%;
       padding: 12px 14px;
-      border-radius: 10px;
-      border: 1px solid rgba(255,255,255,0.12);
-      background: #0f172a;
+      border-radius: 12px;
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      background: rgba(2, 6, 23, 0.75);
       color: var(--text);
-      font-size: 15px;
+      font-size: 14.5px;
       font-weight: 500;
       cursor: pointer;
       text-align: left;
+      transition: transform 0.16s ease, border-color 0.2s ease, background 0.2s ease;
     }
-    button:hover { border-color: var(--accent); }
+
+    button:hover:not(:disabled) {
+      transform: translateY(-2px);
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.08);
+    }
+
+    button:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    button:disabled {
+      cursor: default;
+      opacity: 0.92;
+    }
+
+    .opt-correct {
+      border-color: var(--win) !important;
+      background: rgba(34, 197, 94, 0.16) !important;
+      color: #bbf7d0 !important;
+    }
+
+    .opt-wrong {
+      border-color: var(--lose) !important;
+      background: rgba(239, 68, 68, 0.16) !important;
+      color: #fecaca !important;
+    }
+
     .btn-primary {
-      background: var(--accent);
-      color: #082f49;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #041322;
       font-weight: 700;
       text-align: center;
       border: none;
     }
+
     .btn-boost {
-      background: rgba(34, 197, 94, 0.15);
+      background: linear-gradient(135deg, rgba(34, 197, 94, 0.22), rgba(16, 185, 129, 0.12));
       color: #86efac;
-      border-color: rgba(34, 197, 94, 0.4);
+      border-color: rgba(34, 197, 94, 0.45);
       text-align: center;
-      font-weight: 600;
+      font-weight: 650;
+      animation: pulseBoost 2.4s infinite;
     }
-    .status { margin-top: 12px; font-size: 14px; min-height: 20px; }
-    .win { color: var(--win); }
-    .lose { color: var(--lose); }
+
+    .status {
+      margin-top: 12px;
+      font-size: 13.5px;
+      line-height: 1.45;
+      min-height: 20px;
+    }
+
+    .win { color: #4ade80; }
+    .lose { color: #f87171; }
+
     .ref-box {
       width: 100%;
       padding: 10px;
-      border-radius: 8px;
-      background: #0f172a;
+      border-radius: 10px;
+      background: rgba(2, 6, 23, 0.8);
       color: var(--muted);
-      border: 1px solid rgba(255,255,255,0.1);
+      border: 1px solid rgba(148, 163, 184, 0.16);
       font-size: 12px;
       margin-top: 8px;
+    }
+
+    .summary-box {
+      text-align: center;
+      padding: 8px 0;
+    }
+
+    .summary-score {
+      font-size: 28px;
+      font-weight: 800;
+      color: var(--accent);
+      margin: 8px 0;
     }
   </style>
 </head>
@@ -88,24 +264,32 @@
   <div class="container">
     <div class="card top-bar">
       <div>
-        <div id="user-name" style="font-weight:700; font-size:16px;">Pemain Telegram</div>
-        <p id="streak-info" class="muted">Streak Harian: 0 hari</p>
+        <div id="user-name" class="player-name">Pemain Telegram</div>
+        <p id="streak-info" class="muted">🔥 Streak: 0 hari</p>
       </div>
-      <div class="badge">🪙 <span id="coin-count">0</span></div>
+      <div class="stats-right">
+        <div id="coin-badge" class="badge">🪙 <span id="coin-count">0</span></div>
+      </div>
+    </div>
+
+    <div id="quiz-card" class="card anim-enter">
+      <div class="q-meta">
+        <span id="q-counter">Soal 1 / 15</span>
+        <span id="q-category">LOGIKA & NUMERIK</span>
+      </div>
+      <div class="progress-wrap">
+        <div id="progress-fill" class="progress-fill"></div>
+      </div>
+      <div id="q-text" class="question">Memuat soal...</div>
+      <div id="options-box" class="options"></div>
+      <div id="status-msg" class="status"></div>
+      <button id="next-btn" class="btn-primary" style="display:none; margin-top:14px;">Lanjut ke Soal Berikutnya →</button>
     </div>
 
     <div class="card">
-      <div class="muted" id="q-counter">Soal 1</div>
-      <div class="question" id="q-text">Memuat soal...</div>
-      <div class="options" id="options-box"></div>
-      <div class="status" id="status-msg"></div>
-      <button class="btn-primary" id="next-btn" style="display:none; margin-top:12px;">Soal Berikutnya</button>
-    </div>
-
-    <div class="card">
-      <div style="font-weight:600; margin-bottom:8px;">Bonus & Undang Teman</div>
-      <button class="btn-boost" id="boost-btn" style="margin-bottom:10px;">⚡ Klaim Bonus +25 Koin (Slot Rewarded Ad)</button>
-      <div class="muted">Tautan Referral Anda:</div>
+      <div style="font-weight:700; margin-bottom:8px;">⚡ Boost & Undang Teman</div>
+      <button id="boost-btn" class="btn-boost" style="margin-bottom:10px;">Klaim Bonus +30 Koin (Slot Rewarded Ad)</button>
+      <div class="muted">Bagikan tautan referral Telegram Anda:</div>
       <input id="ref-link" class="ref-box" readonly value="https://t.me/NamaBotAnda?start=ref_guest" />
       <button id="copy-ref-btn" style="margin-top:8px; text-align:center;">Salin Tautan Referral</button>
     </div>
@@ -126,8 +310,9 @@
 
     document.getElementById("user-name").textContent = displayName;
 
-    const STORAGE_KEY = `tma_kuis_state_${userId}`;
+    const STORAGE_KEY = `tma_kuis_hard_v1_${userId}`;
     const todayStr = new Date().toISOString().slice(0, 10);
+    const QUESTIONS_PER_SESSION = 15;
 
     let state = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null") || {
       coins: 0,
@@ -143,98 +328,313 @@
       saveState();
     }
 
+    function addCoins(amount) {
+      state.coins += amount;
+      saveState();
+      const badge = document.getElementById("coin-badge");
+      badge.classList.remove("coin-pop");
+      void badge.offsetWidth;
+      badge.classList.add("coin-pop");
+    }
+
     function saveState() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       document.getElementById("coin-count").textContent = state.coins;
-      document.getElementById("streak-info").textContent = `Streak Harian: ${state.streak} hari`;
+      document.getElementById("streak-info").textContent = `🔥 Streak: ${state.streak} hari`;
     }
 
+    // Bank soal tingkat menengah-sulit (lebih dari 15 soal agar variasi tinggi)
     const bankSoal = [
-      { q: "Jika 12 + 8 × 2 = n, berapakah nilai n?", opts: ["40", "28", "32", "24"], ans: 1 },
-      { q: "Lanjutkan deret angka: 2, 6, 18, 54, ...", opts: ["108", "142", "162", "216"], ans: 2 },
-      { q: "Sinonim kata 'adaptasi' yang paling tepat adalah...", opts: ["Penyesuaian", "Perlawanan", "Penolakan", "Pemisahan"], ans: 0 },
-      { q: "Sebuah persegi panjang memiliki panjang 9 cm dan lebar 6 cm. Berapa luasnya?", opts: ["30 cm²", "45 cm²", "54 cm²", "63 cm²"], ans: 2 }
+      {
+        cat: "DERET KOMPLEKS",
+        q: "Lanjutkan deret: 3, 5, 9, 17, 33, ...",
+        opts: ["49", "57", "65", "66"],
+        ans: 2,
+        exp: "Selisih tiap suku dikali 2: +2, +4, +8, +16, maka berikutnya +32 (33 + 32 = 65)."
+      },
+      {
+        cat: "PENALARAN LOGIKA",
+        q: "Jika semua X adalah Y, dan sebagian Y bukan Z, maka kesimpulan yang PASTI benar adalah...",
+        opts: [
+          "Sebagian X bukan Z",
+          "Tidak ada X yang merupakan Z",
+          "Sebagian Y adalah X",
+          "Semua Z bukan X"
+        ],
+        ans: 2,
+        exp: "Karena semua anggota X berada di dalam himpunan Y, sebagian anggota Y pasti merupakan X."
+      },
+      {
+        cat: "ALJABAR & PERSAMAAN",
+        q: "Jika 3a + 2b = 26 dan a - b = 2, berapakah nilai a + b?",
+        opts: ["8", "10", "12", "14"],
+        ans: 1,
+        exp: "Dari a = b + 2, substitusi ke 3(b+2) + 2b = 26 -> 5b + 6 = 26 -> b = 4, a = 6. Maka a + b = 10."
+      },
+      {
+        cat: "DERET BERTINGKAT",
+        q: "Tentukan angka berikutnya: 2, 6, 12, 20, 30, ...",
+        opts: ["36", "40", "42", "48"],
+        ans: 2,
+        exp: "Pola n × (n+1): 1×2, 2×3, 3×4, 4×5, 5×6, berikutnya 6×7 = 42."
+      },
+      {
+        cat: "ANALOGI VERBAL",
+        q: "ARSIP : SEJARAH = ...",
+        opts: [
+          "Kamus : Kata",
+          "Fosfor : Cahaya",
+          "Memori : Masa Lalu",
+          "Peta : Kompas"
+        ],
+        ans: 2,
+        exp: "Arsip menyimpan rekaman sejarah; memori menyimpan rekaman masa lalu."
+      },
+      {
+        cat: "LOGIKA WAKTU",
+        q: "Lima tahun lalu, usia Budi 3 kali usia Ani. Lima tahun lagi, usia Budi 2 kali usia Ani. Berapa usia Budi sekarang?",
+        opts: ["20 tahun", "25 tahun", "35 tahun", "40 tahun"],
+        ans: 2,
+        exp: "Misal selisih usia tetap. Misal usia sekarang B dan A: (B-5)=3(A-5) dan (B+5)=2(A+5) -> A=15, B=35."
+      },
+      {
+        cat: "KOSAKATA TINGKAT LANJUT",
+        q: "Makna kata 'efemeral' yang paling tepat dalam konteks fenomena adalah...",
+        opts: [
+          "Bersifat abadi dan sulit berubah",
+          "Berlangsung singkat atau sementara",
+          "Menimbulkan dampak luas secara bertahap",
+          "Sulit diprediksi arah pergerakannya"
+        ],
+        ans: 1,
+        exp: "Efemeral berarti berumur pendek, sementara, atau cepat berlalu."
+      },
+      {
+        cat: "NUMERIK PERSENTASE",
+        q: "Harga suatu barang naik 25%, lalu turun 20% dari harga setelah kenaikan. Perubahan total harga dibanding harga awal adalah...",
+        opts: [
+          "Naik 5%",
+          "Turun 5%",
+          "Tetap (0%)",
+          "Naik 1%"
+        ],
+        ans: 2,
+        exp: "Misal 100 -> naik 25% jadi 125 -> turun 20% dari 125 (yaitu 25) menjadi 100. Kembali ke awal (0%)."
+      },
+      {
+        cat: "DERET HURUF & ANGKA",
+        q: "Lanjutkan seri: B4, E9, H16, K25, ...",
+        opts: ["M30", "N36", "O36", "N49"],
+        ans: 1,
+        exp: "Huruf melompat 2 huruf (B->E->H->K->N), angka adalah kuadrat berurutan (2², 3², 4², 5², 6² = 36)."
+      },
+      {
+        cat: "DEDUKSI LOGIKA",
+        q: "Jika hujan turun, jalanan basah. Jalanan tidak basah. Maka...",
+        opts: [
+          "Hujan mungkin turun",
+          "Hujan tidak turun",
+          "Air menguap dengan cepat",
+          "Tidak dapat disimpulkan"
+        ],
+        ans: 1,
+        exp: "Modus tollens: jika P maka Q; bukan Q; maka pasti bukan P (hujan tidak turun)."
+      },
+      {
+        cat: "MATEMATIKA POLA",
+        q: "Berapakah digit satuan dari 7 pangkat 2027?",
+        opts: ["1", "3", "7", "9"],
+        ans: 1,
+        exp: "Satuan 7 berulang tiap 4 pangkat: 7, 9, 3, 1. 2027 dibagi 4 bersisa 3 -> digit satuan adalah 3."
+      },
+      {
+        cat: "ANTONIM AKADEMIK",
+        q: "Lawan kata (antonim) dari 'ambigu' adalah...",
+        opts: ["Samar", "Eksplisit", "Tersirat", "Ganda"],
+        ans: 1,
+        exp: "Ambigu bermakna bermakna ganda/tidak jelas; antonimnya eksplisit (jelas dan tegas)."
+      },
+      {
+        cat: "PROBABILITAS & KOMBINATORIKA",
+        q: "Dari 6 orang yang saling berjabat tangan satu kali masing-masing dengan yang lain, berapa total jabat tangan yang terjadi?",
+        opts: ["12", "15", "18", "30"],
+        ans: 1,
+        exp: "Kombinasi 6 pilih 2: (6 × 5) / 2 = 15 jabat tangan."
+      },
+      {
+        cat: "DERET PERKALIAN",
+        q: "Lanjutkan deret: 1, 2, 6, 24, 120, ...",
+        opts: ["240", "360", "600", "720"],
+        ans: 3,
+        exp: "Pola faktorial (×2, ×3, ×4, ×5, berikutnya ×6): 120 × 6 = 720."
+      },
+      {
+        cat: "PENALARAN SPASIAL-LOGIS",
+        q: "Sebuah kubus dicat merah seluruh permukaannya lalu dipotong menjadi 27 kubus kecil berukuran sama. Berapa banyak kubus kecil yang terkena cat pada TEPAT 2 sisi?",
+        opts: ["6", "8", "12", "18"],
+        ans: 2,
+        exp: "Kubus kecil dengan tepat 2 sisi dicat berada di bagian tengah tiap rusuk (bukan sudut). Kubus punya 12 rusuk -> 12 buah."
+      },
+      {
+        cat: "LOGIKA PERNYATAAN",
+        q: "Rina lulus ujian hanya jika ia belajar. Diketahui Rina lulus ujian. Kesimpulan yang valid adalah...",
+        opts: [
+          "Rina pasti belajar",
+          "Rina mungkin tidak belajar",
+          "Semua peserta lulus ujian",
+          "Nilai ujian Rina sempurna"
+        ],
+        ans: 0,
+        exp: "'A hanya jika B' setara dengan 'Jika A maka B'. Karena A benar (lulus), maka B benar (belajar)."
+      }
     ];
 
-    let pool = [...bankSoal].sort(() => Math.random() - 0.5);
-    let idx = 0;
+    let sessionQuestions = [];
+    let currentIdx = 0;
+    let sessionScore = 0;
     let answered = false;
+
+    function shuffle(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function startNewSession() {
+      sessionQuestions = shuffle(bankSoal).slice(0, QUESTIONS_PER_SESSION);
+      currentIdx = 0;
+      sessionScore = 0;
+      renderQuestion();
+    }
+
+    function triggerCardAnimation() {
+      const card = document.getElementById("quiz-card");
+      card.classList.remove("anim-enter");
+      void card.offsetWidth;
+      card.classList.add("anim-enter");
+    }
 
     function renderQuestion() {
       answered = false;
-      document.getElementById("status-msg").textContent = "";
-      document.getElementById("status-msg").className = "status";
-      document.getElementById("next-btn").style.display = "none";
+      triggerCardAnimation();
 
-      if (idx >= pool.length) {
-        pool = [...bankSoal].sort(() => Math.random() - 0.5);
-        idx = 0;
+      const statusEl = document.getElementById("status-msg");
+      const nextBtn = document.getElementById("next-btn");
+      statusEl.textContent = "";
+      statusEl.className = "status";
+      nextBtn.style.display = "none";
+
+      if (currentIdx >= sessionQuestions.length) {
+        renderSummary();
+        return;
       }
 
-      const item = pool[idx];
-      document.getElementById("q-counter").textContent = `Soal ${idx + 1} dari ${pool.length}`;
+      const item = sessionQuestions[currentIdx];
+      document.getElementById("q-counter").textContent = `Soal ${currentIdx + 1} / ${sessionQuestions.length}`;
+      document.getElementById("q-category").textContent = item.cat;
+      document.getElementById("progress-fill").style.width = `${((currentIdx + 1) / sessionQuestions.length) * 100}%`;
       document.getElementById("q-text").textContent = item.q;
 
       const box = document.getElementById("options-box");
       box.innerHTML = "";
+
       item.opts.forEach((opt, i) => {
         const btn = document.createElement("button");
-        btn.textContent = opt;
-        btn.onclick = () => checkAnswer(i, item.ans, btn);
+        btn.textContent = `${String.fromCharCode(65 + i)}. ${opt}`;
+        btn.onclick = () => handleAnswer(i, item, btn, box);
         box.appendChild(btn);
       });
     }
 
-    function checkAnswer(chosen, correct, btnEl) {
+    function handleAnswer(chosen, item, clickedBtn, boxEl) {
       if (answered) return;
       answered = true;
       updateStreak();
 
+      const allBtns = Array.from(boxEl.querySelectorAll("button"));
+      allBtns.forEach(b => (b.disabled = true));
+
       const statusEl = document.getElementById("status-msg");
-      if (chosen === correct) {
-        state.coins += 10;
-        saveState();
-        btnEl.style.borderColor = "var(--win)";
-        statusEl.textContent = "Benar! +10 Koin ditambahkan.";
+      const nextBtn = document.getElementById("next-btn");
+
+      if (chosen === item.ans) {
+        sessionScore += 1;
+        addCoins(15);
+        clickedBtn.classList.add("opt-correct");
+        statusEl.innerHTML = `✅ Tepat sekali! <strong>+15 Koin</strong>. ${item.exp}`;
         statusEl.className = "status win";
       } else {
-        btnEl.style.borderColor = "var(--lose)";
-        statusEl.textContent = `Kurang tepat. Jawaban benar: ${pool[idx].opts[correct]}`;
+        clickedBtn.classList.add("opt-wrong");
+        clickedBtn.classList.add("opt-shake");
+        if (allBtns[item.ans]) {
+          allBtns[item.ans].classList.add("opt-correct");
+        }
+        statusEl.innerHTML = `❌ Kurang tepat. Jawaban: <strong>${String.fromCharCode(65 + item.ans)}. ${item.opts[item.ans]}</strong> — ${item.exp}`;
         statusEl.className = "status lose";
       }
-      document.getElementById("next-btn").style.display = "block";
+
+      nextBtn.textContent = currentIdx + 1 === sessionQuestions.length
+        ? "Lihat Hasil Sesi →"
+        : "Lanjut ke Soal Berikutnya →";
+      nextBtn.style.display = "block";
+    }
+
+    function renderSummary() {
+      document.getElementById("q-counter").textContent = `Selesai (${sessionQuestions.length} Soal)`;
+      document.getElementById("q-category").textContent = "RINGKASAN SESI";
+      document.getElementById("progress-fill").style.width = "100%";
+      document.getElementById("q-text").innerHTML = `
+        <div class="summary-box">
+          <div class="muted">Skor Jawaban Benar</div>
+          <div class="summary-score">${sessionScore} / ${sessionQuestions.length}</div>
+          <p class="muted">Terus pertahankan streak harian dan kumpulkan koin untuk fitur/bonus berikutnya.</p>
+        </div>
+      `;
+      document.getElementById("options-box").innerHTML = "";
+      document.getElementById("status-msg").textContent = "";
+
+      const nextBtn = document.getElementById("next-btn");
+      nextBtn.textContent = "Main Sesi Baru (15 Soal Acak) ↻";
+      nextBtn.style.display = "block";
+      nextBtn.onclick = startNewSession;
     }
 
     document.getElementById("next-btn").onclick = () => {
-      idx += 1;
-      renderQuestion();
+      if (currentIdx < sessionQuestions.length) {
+        currentIdx += 1;
+        renderQuestion();
+      }
     };
 
-    // Ganti fungsi ini dengan SDK iklan Telegram Anda (mis. Adsgram / Monetag) setelah verifikasi selesai
     document.getElementById("boost-btn").onclick = () => {
-      state.coins += 25;
-      saveState();
+      addCoins(30);
       const statusEl = document.getElementById("status-msg");
-      statusEl.textContent = "Bonus +25 Koin berhasil diklaim!";
+      statusEl.innerHTML = "⚡ Bonus <strong>+30 Koin</strong> berhasil diklaim!";
       statusEl.className = "status win";
     };
 
-    // Ganti 'NamaBotAnda' dengan username bot dari @BotFather
     const refInput = document.getElementById("ref-link");
     refInput.value = `https://t.me/NamaBotAnda?start=ref_${userId}`;
 
     document.getElementById("copy-ref-btn").onclick = () => {
       navigator.clipboard.writeText(refInput.value).then(() => {
         if (tg && tg.showPopup) {
-          tg.showPopup({ title: "Tersalin", message: "Tautan referral berhasil disalin.", buttons: [{ type: "ok" }] });
+          tg.showPopup({
+            title: "Tersalin",
+            message: "Tautan referral berhasil disalin ke clipboard.",
+            buttons: [{ type: "ok" }]
+          });
         } else {
-          alert("Tautan referral disalin!");
+          alert("Tautan referral berhasil disalin!");
         }
       });
     };
 
     saveState();
-    renderQuestion();
+    startNewSession();
   </script>
 </body>
 </html>
