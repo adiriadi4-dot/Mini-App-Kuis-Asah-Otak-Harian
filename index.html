@@ -154,6 +154,13 @@
       border: none;
     }
 
+    .btn-share {
+      background: rgba(56, 189, 248, 0.14);
+      color: #bae6fd;
+      border-color: rgba(56, 189, 248, 0.4);
+      text-align: center;
+    }
+
     .btn-danger {
       background: rgba(239, 68, 68, 0.16);
       color: #fca5a5;
@@ -337,6 +344,7 @@
       </select>
 
       <button id="start-exam-btn" class="btn-primary" style="margin-top:16px;">Mulai Ujian CAT SKD Sekarang →</button>
+      <button id="share-setup-btn" class="btn-share" style="margin-top:10px;">📤 Bagikan Simulasi CAT SKD ke Teman / Grup</button>
     </section>
 
     <!-- LAYAR 2: UJIAN CAT SKD -->
@@ -400,8 +408,12 @@
           📄 Download Sertifikat Hasil SKD (PDF A4)
         </button>
         <p class="muted" style="text-align:center; margin-top:6px; font-size:11.5px;">
-          Sertifikat PDF berisi rincian nilai TWK, TIU, TKP, status ambang batas, dan nomor seri verifikasi.
+          Sertifikat PDF berbingkai resmi berisi rincian nilai TWK, TIU, TKP, status ambang batas, dan tanda pengesahan.
         </p>
+
+        <button id="share-result-btn" class="btn-share" style="margin-top:10px;">
+          📤 Bagikan Skor & Link Bot ke Teman / Grup
+        </button>
 
         <div class="nav-row" style="margin-top:12px;">
           <button id="toggle-review-btn">🔍 Lihat Pembahasan</button>
@@ -417,8 +429,14 @@
   </div>
 
   <script>
-    // Direct Link Monetag aktif Anda
     const MONETAG_DIRECT_LINK = "https://uplcm.com/4/12443458";
+    const BOT_SHARE_URL = "https://t.me/cat_skd_bot/catskd";
+
+    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+    }
 
     function openMonetagLink() {
       if (!MONETAG_DIRECT_LINK) return;
@@ -431,10 +449,14 @@
       } catch (_) {}
     }
 
-    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
-    if (tg) {
-      tg.ready();
-      tg.expand();
+    function shareToTelegram(customText) {
+      const text = customText || "Yuk latihan Simulasi CAT SKD CPNS (TWK, TIU, TKP) gratis di Telegram!";
+      const tgShareUrl = `https://t.me/share/url?url=${encodeURIComponent(BOT_SHARE_URL)}&text=${encodeURIComponent(text)}`;
+      if (tg && tg.openTelegramLink) {
+        tg.openTelegramLink(tgShareUrl);
+      } else {
+        window.open(tgShareUrl, "_blank", "noopener,noreferrer");
+      }
     }
 
     const tgUser = tg && tg.initDataUnsafe && tg.initDataUnsafe.user ? tg.initDataUnsafe.user : null;
@@ -811,6 +833,12 @@
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
+    document.getElementById("share-setup-btn").onclick = () => {
+      const nama = document.getElementById("input-nama").value.trim();
+      const sapaan = nama ? `Dari ${nama}: ` : "";
+      shareToTelegram(`${sapaan}Yuk coba Simulasi CAT SKD CPNS (TWK, TIU, TKP + Sertifikat PDF) langsung di Telegram:`);
+    };
+
     document.getElementById("start-exam-btn").onclick = () => {
       const namaInput = document.getElementById("input-nama").value.trim();
       const instansiInput = document.getElementById("input-instansi").value.trim();
@@ -982,7 +1010,7 @@
         twkMax, tiuMax, tkpMax, totalMax,
         reqTwk, reqTiu, reqTkp, reqTotal,
         passedAll,
-        certCode: "SKD-" + Date.now().toString(36).toUpperCase(),
+        certCode: "CAT-SKD-" + Date.now().toString(36).toUpperCase(),
         dateStr: new Date().toLocaleDateString("id-ID", { day: "2-digit", month: "long", year: "numeric" })
       };
 
@@ -1030,6 +1058,16 @@
       showScreen("screen-result");
     }
 
+    document.getElementById("share-result-btn").onclick = () => {
+      if (!lastResultData) {
+        shareToTelegram();
+        return;
+      }
+      const d = lastResultData;
+      const msg = `Skor Simulasi CAT SKD CPNS (${d.formasiLabel}) milik ${d.nama}: Total ${d.total}/${d.totalMax} (TWK ${d.twk}, TIU ${d.tiu}, TKP ${d.tkp}). Yuk coba latihan di sini:`;
+      shareToTelegram(msg);
+    };
+
     function renderReviewList() {
       const container = document.getElementById("review-list");
       container.innerHTML = "";
@@ -1063,6 +1101,51 @@
       });
     }
 
+    function drawCornerOrnaments(doc, x1, y1, x2, y2) {
+      doc.setDrawColor(217, 155, 26);
+      doc.setLineWidth(1.2);
+      const len = 14;
+
+      // Kiri atas
+      doc.line(x1, y1 + len, x1, y1);
+      doc.line(x1, y1, x1 + len, y1);
+      // Kanan atas
+      doc.line(x2 - len, y1, x2, y1);
+      doc.line(x2, y1, x2, y1 + len);
+      // Kiri bawah
+      doc.line(x1, y2 - len, x1, y2);
+      doc.line(x1, y2, x1 + len, y2);
+      // Kanan bawah
+      doc.line(x2 - len, y2, x2, y2);
+      doc.line(x2, y2, x2, y2 - len);
+
+      // Titik aksen emas di sudut
+      doc.setFillColor(217, 155, 26);
+      [[x1 + 3, y1 + 3], [x2 - 3, y1 + 3], [x1 + 3, y2 - 3], [x2 - 3, y2 - 3]].forEach(([px, py]) => {
+        doc.circle(px, py, 1.1, "F");
+      });
+    }
+
+    function drawGoldSeal(doc, cx, cy, labelTop, labelBottom) {
+      // Pita bawah medali
+      doc.setFillColor(15, 36, 72);
+      doc.triangle(cx - 8, cy + 5, cx - 2, cy + 5, cx - 10, cy + 19, "F");
+      doc.triangle(cx + 2, cy + 5, cx + 8, cy + 5, cx + 10, cy + 19, "F");
+
+      // Lingkaran emas luar & dalam
+      doc.setFillColor(245, 185, 36);
+      doc.circle(cx, cy, 10.5, "F");
+      doc.setDrawColor(15, 36, 72);
+      doc.setLineWidth(0.7);
+      doc.circle(cx, cy, 8.3, "S");
+
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(5.5);
+      doc.setTextColor(15, 36, 72);
+      doc.text(labelTop, cx, cy - 1.2, { align: "center" });
+      doc.text(labelBottom, cx, cy + 4.2, { align: "center" });
+    }
+
     document.getElementById("download-cert-btn").onclick = () => {
       if (!lastResultData) return;
 
@@ -1072,57 +1155,100 @@
       const doc = new jsPDF({ orientation: "landscape", unit: "mm", format: "a4" });
       const d = lastResultData;
 
-      doc.setDrawColor(15, 23, 42);
-      doc.setLineWidth(1.4);
-      doc.rect(10, 10, 277, 190);
-      doc.setDrawColor(56, 189, 248);
-      doc.setLineWidth(0.6);
-      doc.rect(14, 14, 269, 182);
+      // Latar belakang krem gading lembut
+      doc.setFillColor(253, 251, 245);
+      doc.rect(0, 0, 297, 210, "F");
 
+      // Watermark lingkaran halus di tengah
+      doc.setDrawColor(235, 226, 200);
+      doc.setLineWidth(0.8);
+      doc.circle(148.5, 112, 46, "S");
+      doc.circle(148.5, 112, 42, "S");
       doc.setFont("helvetica", "bold");
-      doc.setFontSize(12);
+      doc.setFontSize(14);
+      doc.setTextColor(232, 222, 194);
+      doc.text("CAT SKD CPNS", 148.5, 110, { align: "center" });
+      doc.setFontSize(8.5);
+      doc.text("VERIFIED SIMULATION", 148.5, 117, { align: "center" });
+
+      // Bingkai utama navy & bingkai dalam emas
+      doc.setDrawColor(15, 36, 72);
+      doc.setLineWidth(2.2);
+      doc.rect(9, 9, 279, 192);
+
+      doc.setDrawColor(217, 155, 26);
+      doc.setLineWidth(0.9);
+      doc.rect(13.5, 13.5, 270, 183);
+
+      doc.setDrawColor(15, 36, 72);
+      doc.setLineWidth(0.35);
+      doc.rect(15.5, 15.5, 266, 179);
+
+      // Ornamen sudut emas
+      drawCornerOrnaments(doc, 17, 17, 280, 193);
+
+      // Medali / seal emas di kiri atas
+      drawGoldSeal(doc, 38, 34, "CAT", "SKD");
+
+      // Header resmi
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(9.5);
+      doc.setTextColor(180, 125, 16);
+      doc.text("PROGRAM SIMULASI SELEKSI KOMPETENSI DASAR (SKD)", 148.5, 25, { align: "center" });
+
+      doc.setFontSize(23);
+      doc.setTextColor(15, 36, 72);
+      doc.text("SERTIFIKAT CAPAIAN SIMULASI SKD", 148.5, 36, { align: "center" });
+
+      // Garis pemisah emas di bawah judul
+      doc.setDrawColor(217, 155, 26);
+      doc.setLineWidth(0.7);
+      doc.line(95, 40, 202, 40);
+
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(9.5);
+      doc.setTextColor(90, 102, 122);
+      doc.text(`No. Sertifikat: ${d.certCode}   •   Tanggal: ${d.dateStr}`, 148.5, 46.5, { align: "center" });
+
+      // Identitas peserta
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(10.5);
       doc.setTextColor(71, 85, 105);
-      doc.text("SIMULASI COMPUTER ASSISTED TEST (CAT) — SELEKSI KOMPETENSI DASAR", 148.5, 28, { align: "center" });
+      doc.text("Sertifikat ini diberikan secara resmi kepada:", 148.5, 56, { align: "center" });
 
-      doc.setFontSize(24);
-      doc.setTextColor(15, 23, 42);
-      doc.text("SERTIFIKAT HASIL UJIAN SKD", 148.5, 40, { align: "center" });
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(21);
+      doc.setTextColor(15, 36, 72);
+      doc.text(d.nama.toUpperCase(), 148.5, 66.5, { align: "center" });
+
+      // Garis bawah nama peserta
+      doc.setDrawColor(217, 155, 26);
+      doc.setLineWidth(0.5);
+      doc.line(78, 69.5, 219, 69.5);
 
       doc.setFont("helvetica", "normal");
-      doc.setFontSize(11);
-      doc.setTextColor(100, 116, 139);
-      doc.text(`Nomor Seri: ${d.certCode}  |  Tanggal Ujian: ${d.dateStr}`, 148.5, 48, { align: "center" });
-
-      doc.setFontSize(12);
+      doc.setFontSize(10);
       doc.setTextColor(51, 65, 85);
-      doc.text("Diberikan kepada peserta simulasi:", 148.5, 61, { align: "center" });
+      doc.text(`Formasi: ${d.formasiLabel}   |   Target Instansi: ${d.instansi}`, 148.5, 76, { align: "center" });
+      doc.text(`Mode Simulasi: ${d.modeLabel}`, 148.5, 82, { align: "center" });
 
+      // Tabel nilai subtes
+      const startX = 44;
+      const startY = 88;
+      const colW = [78, 44, 44, 43];
+      const rowH = 9.5;
+      const totalW = colW.reduce((a, b) => a + b, 0);
+
+      const headers = ["Komponen Tes SKD", "Skor Diperoleh", "Ambang Batas", "Status"];
+      doc.setFillColor(15, 36, 72);
+      doc.rect(startX, startY, totalW, rowH, "F");
+      doc.setTextColor(251, 191, 36);
       doc.setFont("helvetica", "bold");
-      doc.setFontSize(22);
-      doc.setTextColor(2, 132, 199);
-      doc.text(d.nama.toUpperCase(), 148.5, 72, { align: "center" });
-
-      doc.setFont("helvetica", "normal");
-      doc.setFontSize(11.5);
-      doc.setTextColor(30, 41, 59);
-      doc.text(`Formasi Pilihan: ${d.formasiLabel}   |   Target: ${d.instansi}`, 148.5, 81, { align: "center" });
-      doc.text(`Mode Ujian: ${d.modeLabel}`, 148.5, 88, { align: "center" });
-
-      const startX = 48;
-      const startY = 98;
-      const colW = [65, 45, 45, 46];
-      const rowH = 11;
-
-      const headers = ["Subtes SKD", "Skor Diperoleh", "Ambang Batas", "Keterangan"];
-      doc.setFillColor(15, 23, 42);
-      doc.rect(startX, startY, colW.reduce((a, b) => a + b, 0), rowH, "F");
-      doc.setTextColor(255, 255, 255);
-      doc.setFont("helvetica", "bold");
-      doc.setFontSize(11);
+      doc.setFontSize(9.5);
 
       let curX = startX;
       headers.forEach((h, i) => {
-        doc.text(h, curX + 4, startY + 7.5);
+        doc.text(h, curX + 4, startY + 6.3);
         curX += colW[i];
       });
 
@@ -1130,44 +1256,78 @@
         ["Tes Wawasan Kebangsaan (TWK)", `${d.twk} / ${d.twkMax}`, d.reqTwk > 0 ? `Min. ${d.reqTwk}` : "Kumulatif", d.twk >= d.reqTwk ? "MEMENUHI" : "BELUM"],
         ["Tes Intelegensi Umum (TIU)", `${d.tiu} / ${d.tiuMax}`, `Min. ${d.reqTiu}`, d.tiu >= d.reqTiu ? "MEMENUHI" : "BELUM"],
         ["Tes Karakteristik Pribadi (TKP)", `${d.tkp} / ${d.tkpMax}`, d.reqTkp > 0 ? `Min. ${d.reqTkp}` : "Kumulatif", d.tkp >= d.reqTkp ? "MEMENUHI" : "BELUM"],
-        ["TOTAL NILAI SKD", `${d.total} / ${d.totalMax}`, `Min. ${d.reqTotal}`, d.passedAll ? "LULUS AMBANG BATAS" : "BELUM LULUS"]
+        ["TOTAL SKOR SKD", `${d.total} / ${d.totalMax}`, `Min. ${d.reqTotal}`, d.passedAll ? "LULUS PG" : "BELUM PG"]
       ];
 
       rows.forEach((r, rIdx) => {
         const y = startY + rowH * (rIdx + 1);
-        doc.setFillColor(rIdx === 3 ? 224 : 248, rIdx === 3 ? 242 : 250, rIdx === 3 ? 254 : 252);
-        doc.rect(startX, y, colW.reduce((a, b) => a + b, 0), rowH, "F");
-        doc.setDrawColor(203, 213, 225);
-        doc.rect(startX, y, colW.reduce((a, b) => a + b, 0), rowH, "S");
+        const isTotal = rIdx === 3;
+        doc.setFillColor(isTotal ? 254 : 255, isTotal ? 243 : 255, isTotal ? 199 : 255);
+        doc.rect(startX, y, totalW, rowH, "F");
+        doc.setDrawColor(215, 205, 180);
+        doc.rect(startX, y, totalW, rowH, "S");
 
-        doc.setFont("helvetica", rIdx === 3 ? "bold" : "normal");
-        doc.setTextColor(15, 23, 42);
+        doc.setFont("helvetica", isTotal ? "bold" : "normal");
+        doc.setFontSize(9.5);
+        doc.setTextColor(15, 36, 72);
         let x = startX;
         r.forEach((cell, cIdx) => {
-          doc.text(cell, x + 4, y + 7.5);
+          doc.text(cell, x + 4, y + 6.3);
           x += colW[cIdx];
         });
       });
 
+      // Kotak status kelulusan passing grade
+      const statusY = startY + rowH * 5 + 4;
+      doc.setFillColor(d.passedAll ? 220 : 254, d.passedAll ? 252 : 226, d.passedAll ? 231 : 226);
+      doc.setDrawColor(d.passedAll ? 22 : 220, d.passedAll ? 163 : 38, d.passedAll ? 74 : 38);
+      doc.setLineWidth(0.6);
+      doc.roundedRect(startX, statusY, totalW, 10, 2, 2, "FD");
+
       doc.setFont("helvetica", "bold");
-      doc.setFontSize(13);
-      doc.setTextColor(d.passedAll ? 22 : 185, d.passedAll ? 163 : 28, d.passedAll ? 74 : 28);
+      doc.setFontSize(10);
+      doc.setTextColor(d.passedAll ? 21 : 185, d.passedAll ? 128 : 28, d.passedAll ? 61 : 28);
       doc.text(
         d.passedAll
-          ? "STATUS AKHIR: MEMENUHI NILAI AMBANG BATAS (PASSING GRADE)"
-          : "STATUS AKHIR: BELUM MEMENUHI NILAI AMBANG BATAS",
+          ? "STATUS: MEMENUHI NILAI AMBANG BATAS (PASSING GRADE)"
+          : "STATUS: BELUM MEMENUHI NILAI AMBANG BATAS FORMASI",
         148.5,
-        162,
+        statusY + 6.6,
         { align: "center" }
       );
 
+      // Blok pengesahan / tanda tangan di kanan bawah
+      const signX = 226;
+      const signY = 156;
       doc.setFont("helvetica", "normal");
-      doc.setFontSize(9.5);
-      doc.setTextColor(100, 116, 139);
+      doc.setFontSize(8.5);
+      doc.setTextColor(71, 85, 105);
+      doc.text("Diterbitkan Secara Elektronik,", signX, signY, { align: "center" });
+      doc.setFont("helvetica", "bold");
+      doc.text("Penyelenggara Simulasi CAT SKD", signX, signY + 4.5, { align: "center" });
+
+      doc.setFont("courier", "bold");
+      doc.setFontSize(8);
+      doc.setTextColor(180, 125, 16);
+      doc.text("[ TERVERIFIKASI SISTEM ]", signX, signY + 13, { align: "center" });
+
+      doc.setDrawColor(15, 36, 72);
+      doc.setLineWidth(0.5);
+      doc.line(signX - 28, signY + 18.5, signX + 28, signY + 18.5);
+
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(9);
+      doc.setTextColor(15, 36, 72);
+      doc.text("Tim Evaluasi CAT SKD", signX, signY + 23, { align: "center" });
+
+      // Catatan kaki
+      doc.setFont("helvetica", "italic");
+      doc.setFontSize(8);
+      doc.setTextColor(110, 122, 140);
       doc.text(
-        "Dokumen ini diterbitkan otomatis oleh Sistem Simulasi CAT SKD CPNS Telegram Mini App sebagai bukti capaian latihan.",
+        "Dokumen ini merupakan sertifikat hasil latihan simulasi mandiri berbasis Telegram Mini App (@cat_skd_bot).",
         148.5,
-        184,
+        189,
         { align: "center" }
       );
 
