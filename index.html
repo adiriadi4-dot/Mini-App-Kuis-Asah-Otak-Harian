@@ -3,13 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Kuis Asah Otak Sulit — Telegram Mini App</title>
+  <title>CAT SKD CPNS — Simulasi Resmi & Sertifikat</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <style>
     :root {
       --bg: #070d19;
-      --card: rgba(15, 23, 42, 0.92);
-      --card-border: rgba(148, 163, 184, 0.16);
+      --card: rgba(15, 23, 42, 0.95);
+      --border: rgba(148, 163, 184, 0.18);
       --text: #f8fafc;
       --muted: #94a3b8;
       --accent: #38bdf8;
@@ -26,276 +27,409 @@
 
     body {
       margin: 0;
-      padding: 16px;
+      padding: 14px;
       min-height: 100vh;
       color: var(--text);
       background:
-        radial-gradient(circle at 15% 10%, rgba(56, 189, 248, 0.16), transparent 40%),
-        radial-gradient(circle at 85% 20%, rgba(129, 140, 248, 0.16), transparent 42%),
+        radial-gradient(circle at 12% 8%, rgba(56, 189, 248, 0.16), transparent 42%),
+        radial-gradient(circle at 88% 18%, rgba(129, 140, 248, 0.16), transparent 44%),
         var(--bg);
-      overflow-x: hidden;
     }
 
     .container {
-      max-width: 500px;
+      max-width: 560px;
       margin: 0 auto;
     }
 
     .card {
       background: var(--card);
-      backdrop-filter: blur(10px);
+      backdrop-filter: blur(12px);
       border-radius: 16px;
       padding: 16px;
       margin-bottom: 14px;
-      border: 1px solid var(--card-border);
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
-      transition: transform 0.25s ease, border-color 0.25s ease;
+      border: 1px solid var(--border);
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.38);
+      animation: fadeSlide 0.35s ease both;
     }
 
-    .top-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
     }
 
-    .player-name {
-      font-weight: 700;
-      font-size: 15px;
-      letter-spacing: 0.2px;
+    h1, h2, h3 {
+      margin: 0 0 8px;
+      line-height: 1.3;
     }
 
     .muted {
       color: var(--muted);
+      font-size: 13px;
+      line-height: 1.45;
+      margin: 0;
+    }
+
+    .label {
+      display: block;
       font-size: 12.5px;
-      margin: 4px 0 0;
-    }
-
-    .stats-right {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .badge {
-      background: linear-gradient(135deg, rgba(251, 191, 36, 0.2), rgba(245, 158, 11, 0.12));
-      color: var(--gold);
-      border: 1px solid rgba(251, 191, 36, 0.35);
-      padding: 6px 12px;
-      border-radius: 999px;
       font-weight: 700;
-      font-size: 13.5px;
-      white-space: nowrap;
+      color: #cbd5e1;
+      margin: 12px 0 6px;
     }
 
-    .progress-wrap {
+    input, select {
       width: 100%;
-      height: 7px;
-      background: rgba(148, 163, 184, 0.15);
-      border-radius: 999px;
-      overflow: hidden;
-      margin-top: 10px;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      background: rgba(2, 6, 23, 0.85);
+      color: var(--text);
+      font-size: 14px;
+      outline: none;
     }
 
-    .progress-fill {
-      height: 100%;
-      width: 0%;
-      background: linear-gradient(90deg, var(--accent), var(--accent-2));
-      border-radius: 999px;
-      transition: width 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    input:focus, select:focus {
+      border-color: var(--accent);
     }
 
-    .anim-enter {
-      animation: slideEnter 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+    .pg-box {
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 12px;
+      background: rgba(56, 189, 248, 0.08);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      font-size: 13px;
     }
 
-    @keyframes slideEnter {
-      from {
-        opacity: 0;
-        transform: translateY(14px) scale(0.985);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0) scale(1);
-      }
-    }
-
-    @keyframes popWin {
-      0% { transform: scale(1); }
-      45% { transform: scale(1.16); }
-      100% { transform: scale(1); }
-    }
-
-    @keyframes shakeLose {
-      0%, 100% { transform: translateX(0); }
-      20% { transform: translateX(-7px); }
-      40% { transform: translateX(7px); }
-      60% { transform: translateX(-5px); }
-      80% { transform: translateX(5px); }
-    }
-
-    @keyframes pulseBoost {
-      0%, 100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.35); }
-      50% { box-shadow: 0 0 18px 2px rgba(34, 197, 94, 0.25); }
-    }
-
-    .coin-pop {
-      animation: popWin 0.45s ease;
-    }
-
-    .opt-shake {
-      animation: shakeLose 0.38s ease;
-    }
-
-    .q-meta {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 12px;
-      color: var(--accent);
-      font-weight: 600;
-    }
-
-    .question {
-      font-size: 17px;
-      font-weight: 650;
-      margin: 10px 0 16px;
-      line-height: 1.48;
-    }
-
-    .options {
+    .pg-grid {
       display: grid;
-      gap: 10px;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 8px;
+      text-align: center;
+    }
+
+    .pg-pill {
+      background: rgba(2, 6, 23, 0.7);
+      padding: 8px 6px;
+      border-radius: 8px;
+      border: 1px solid rgba(148, 163, 184, 0.15);
+    }
+
+    .pg-pill strong {
+      display: block;
+      color: var(--accent);
+      font-size: 15px;
     }
 
     button {
       width: 100%;
       padding: 12px 14px;
       border-radius: 12px;
-      border: 1px solid rgba(148, 163, 184, 0.2);
-      background: rgba(2, 6, 23, 0.75);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      background: rgba(2, 6, 23, 0.8);
       color: var(--text);
-      font-size: 14.5px;
-      font-weight: 500;
+      font-size: 14px;
+      font-weight: 600;
       cursor: pointer;
-      text-align: left;
-      transition: transform 0.16s ease, border-color 0.2s ease, background 0.2s ease;
+      transition: transform 0.15s ease, border-color 0.2s ease, background 0.2s ease;
     }
 
-    button:hover:not(:disabled) {
-      transform: translateY(-2px);
+    button:hover {
       border-color: var(--accent);
-      background: rgba(56, 189, 248, 0.08);
-    }
-
-    button:active:not(:disabled) {
-      transform: scale(0.98);
-    }
-
-    button:disabled {
-      cursor: default;
-      opacity: 0.92;
-    }
-
-    .opt-correct {
-      border-color: var(--win) !important;
-      background: rgba(34, 197, 94, 0.16) !important;
-      color: #bbf7d0 !important;
-    }
-
-    .opt-wrong {
-      border-color: var(--lose) !important;
-      background: rgba(239, 68, 68, 0.16) !important;
-      color: #fecaca !important;
+      transform: translateY(-1px);
     }
 
     .btn-primary {
       background: linear-gradient(135deg, var(--accent), var(--accent-2));
       color: #041322;
-      font-weight: 700;
-      text-align: center;
+      font-weight: 800;
       border: none;
     }
 
-    .btn-boost {
-      background: linear-gradient(135deg, rgba(34, 197, 94, 0.22), rgba(16, 185, 129, 0.12));
-      color: #86efac;
-      border-color: rgba(34, 197, 94, 0.45);
-      text-align: center;
-      font-weight: 650;
-      animation: pulseBoost 2.4s infinite;
-    }
-
-    .status {
-      margin-top: 12px;
-      font-size: 13.5px;
-      line-height: 1.45;
-      min-height: 20px;
-    }
-
-    .win { color: #4ade80; }
-    .lose { color: #f87171; }
-
-    .ref-box {
-      width: 100%;
-      padding: 10px;
-      border-radius: 10px;
-      background: rgba(2, 6, 23, 0.8);
-      color: var(--muted);
-      border: 1px solid rgba(148, 163, 184, 0.16);
-      font-size: 12px;
-      margin-top: 8px;
-    }
-
-    .summary-box {
-      text-align: center;
-      padding: 8px 0;
-    }
-
-    .summary-score {
-      font-size: 28px;
+    .btn-gold {
+      background: linear-gradient(135deg, #fbbf24, #f59e0b);
+      color: #1c1002;
       font-weight: 800;
-      color: var(--accent);
-      margin: 8px 0;
+      border: none;
     }
+
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.16);
+      color: #fca5a5;
+      border-color: rgba(239, 68, 68, 0.4);
+    }
+
+    .cat-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .timer-badge {
+      background: rgba(251, 191, 36, 0.16);
+      color: #fde68a;
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 13.5px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .subtes-tag {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 800;
+      background: rgba(56, 189, 248, 0.16);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+    }
+
+    .q-text {
+      font-size: 15.5px;
+      font-weight: 600;
+      line-height: 1.55;
+      margin: 12px 0 16px;
+    }
+
+    .options {
+      display: grid;
+      gap: 9px;
+    }
+
+    .opt-btn {
+      text-align: left;
+      font-weight: 500;
+      line-height: 1.42;
+      padding: 11px 13px;
+    }
+
+    .opt-selected {
+      border-color: var(--accent) !important;
+      background: rgba(56, 189, 248, 0.18) !important;
+      color: #e0f2fe !important;
+    }
+
+    .nav-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .num-grid {
+      display: grid;
+      grid-template-columns: repeat(10, 1fr);
+      gap: 5px;
+      margin-top: 10px;
+      max-height: 165px;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+
+    .num-item {
+      padding: 6px 0;
+      font-size: 11px;
+      border-radius: 7px;
+      text-align: center;
+      font-weight: 700;
+      background: rgba(2, 6, 23, 0.75);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+    }
+
+    .num-answered {
+      background: rgba(34, 197, 94, 0.24);
+      border-color: rgba(34, 197, 94, 0.55);
+      color: #bbf7d0;
+    }
+
+    .num-active {
+      outline: 2px solid var(--accent);
+    }
+
+    .score-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 12px 0;
+      font-size: 13.5px;
+    }
+
+    .score-table th, .score-table td {
+      padding: 9px 8px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+      text-align: left;
+    }
+
+    .score-table th {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .status-pass {
+      padding: 12px;
+      border-radius: 12px;
+      background: rgba(34, 197, 94, 0.16);
+      border: 1px solid rgba(34, 197, 94, 0.45);
+      color: #bbf7d0;
+      font-weight: 700;
+      text-align: center;
+      margin: 10px 0;
+    }
+
+    .status-fail {
+      padding: 12px;
+      border-radius: 12px;
+      background: rgba(239, 68, 68, 0.16);
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      color: #fecaca;
+      font-weight: 700;
+      text-align: center;
+      margin: 10px 0;
+    }
+
+    .review-item {
+      padding: 11px;
+      border-radius: 10px;
+      background: rgba(2, 6, 23, 0.72);
+      border: 1px solid rgba(148, 163, 184, 0.15);
+      margin-bottom: 9px;
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .hidden { display: none !important; }
   </style>
 </head>
 <body>
   <div class="container">
-    <div class="card top-bar">
-      <div>
-        <div id="user-name" class="player-name">Pemain Telegram</div>
-        <p id="streak-info" class="muted">🔥 Streak: 0 hari</p>
-      </div>
-      <div class="stats-right">
-        <div id="coin-badge" class="badge">🪙 <span id="coin-count">0</span></div>
-      </div>
-    </div>
+    <!-- LAYAR 1: PILIH FORMASI & IDENTITAS -->
+    <section id="screen-setup" class="card">
+      <div class="subtes-tag">SIMULASI CAT BKN • SKD CPNS</div>
+      <h2 style="margin-top:8px;">Pendaftaran Sesi Ujian SKD</h2>
+      <p class="muted">Pilih jenis formasi terlebih dahulu untuk menyesuaikan Nilai Ambang Batas (Passing Grade) dan cetak sertifikat hasil ujian.</p>
 
-    <div id="quiz-card" class="card anim-enter">
-      <div class="q-meta">
-        <span id="q-counter">Soal 1 / 15</span>
-        <span id="q-category">LOGIKA & NUMERIK</span>
-      </div>
-      <div class="progress-wrap">
-        <div id="progress-fill" class="progress-fill"></div>
-      </div>
-      <div id="q-text" class="question">Memuat soal...</div>
-      <div id="options-box" class="options"></div>
-      <div id="status-msg" class="status"></div>
-      <button id="next-btn" class="btn-primary" style="display:none; margin-top:14px;">Lanjut ke Soal Berikutnya →</button>
-    </div>
+      <label class="label" for="input-nama">Nama Lengkap Peserta (untuk Sertifikat)</label>
+      <input id="input-nama" type="text" placeholder="Masukkan nama lengkap Anda..." />
 
-    <div class="card">
-      <div style="font-weight:700; margin-bottom:8px;">⚡ Boost & Undang Teman</div>
-      <button id="boost-btn" class="btn-boost" style="margin-bottom:10px;">Klaim Bonus +30 Koin (Slot Rewarded Ad)</button>
-      <div class="muted">Bagikan tautan referral Telegram Anda:</div>
-      <input id="ref-link" class="ref-box" readonly value="https://t.me/NamaBotAnda?start=ref_guest" />
-      <button id="copy-ref-btn" style="margin-top:8px; text-align:center;">Salin Tautan Referral</button>
-    </div>
+      <label class="label" for="input-instansi">Instansi / Jabatan Target (Opsional)</label>
+      <input id="input-instansi" type="text" placeholder="Contoh: Kementerian / Pemda - Analis Kebijakan" />
+
+      <label class="label" for="select-formasi">Jenis Formasi SKD</label>
+      <select id="select-formasi">
+        <option value="umum">Formasi Umum (TWK 65 • TIU 80 • TKP 166)</option>
+        <option value="cumlaude">Lulusan Terbaik / Cumlaude (TIU min. 85 • Total min. 311)</option>
+        <option value="diaspora">Diaspora (TIU min. 85 • Total min. 311)</option>
+        <option value="disabilitas">Penyandang Disabilitas (TIU min. 60 • Total min. 286)</option>
+        <option value="afirmasi">Putra/Putri Papua & Kalimantan (TIU min. 60 • Total min. 286)</option>
+      </select>
+
+      <div id="pg-preview" class="pg-box"></div>
+
+      <label class="label" for="select-mode">Jumlah Soal & Durasi CAT</label>
+      <select id="select-mode">
+        <option value="full">Standar Resmi SKD — 110 Soal (30 TWK, 35 TIU, 45 TKP • 100 Menit)</option>
+        <option value="mini">Simulasi Cepat — 22 Soal (6 TWK, 7 TIU, 9 TKP • 20 Menit)</option>
+      </select>
+
+      <button id="start-exam-btn" class="btn-primary" style="margin-top:16px;">Mulai Ujian CAT SKD Sekarang →</button>
+    </section>
+
+    <!-- LAYAR 2: UJIAN CAT SKD -->
+    <section id="screen-exam" class="hidden">
+      <div class="card">
+        <div class="cat-header">
+          <div>
+            <div id="exam-formasi-label" style="font-size:12px; color:#94a3b8; font-weight:700;">FORMASI UMUM</div>
+            <div id="exam-progress-text" style="font-size:14px; font-weight:700;">Dijawab: 0 / 110</div>
+          </div>
+          <div id="exam-timer" class="timer-badge">⏱️ 100:00</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="cat-header">
+          <span id="q-subtes-badge" class="subtes-tag">TWK • SOAL NO. 1</span>
+          <span id="q-subtes-info" class="muted">Benar +5 • Salah 0</span>
+        </div>
+        <div id="q-text" class="q-text">Memuat soal...</div>
+        <div id="options-box" class="options"></div>
+
+        <div class="nav-row">
+          <button id="prev-btn">← Sebelumnya</button>
+          <button id="next-btn" class="btn-primary">Simpan & Lanjut →</button>
+        </div>
+        <button id="finish-btn" class="btn-danger" style="margin-top:10px;">Selesai Ujian & Lihat Nilai</button>
+      </div>
+
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <span style="font-size:12.5px; font-weight:700;">Navigasi Nomor Soal CAT</span>
+          <span class="muted" style="font-size:11.5px;">Hijau = Sudah dijawab</span>
+        </div>
+        <div id="num-grid" class="num-grid"></div>
+      </div>
+    </section>
+
+    <!-- LAYAR 3: HASIL NILAI & DOWNLOAD SERTIFIKAT (MONETAG DIRECT LINK) -->
+    <section id="screen-result" class="hidden">
+      <div class="card">
+        <div class="subtes-tag">HASIL RESMI SIMULASI CAT SKD</div>
+        <h2 id="res-nama" style="margin-top:8px;">Nama Peserta</h2>
+        <p id="res-formasi" class="muted">Formasi Umum</p>
+
+        <div id="res-status-banner" class="status-pass">MEMENUHI NILAI AMBANG BATAS</div>
+
+        <table class="score-table">
+          <thead>
+            <tr>
+              <th>Subtes SKD</th>
+              <th>Skor Anda</th>
+              <th>Ambang Batas</th>
+              <th>Ket.</th>
+            </tr>
+          </thead>
+          <tbody id="res-tbody"></tbody>
+        </table>
+
+        <button id="download-cert-btn" class="btn-gold" style="margin-top:10px;">
+          📄 Download Sertifikat Hasil SKD (PDF A4)
+        </button>
+        <p class="muted" style="text-align:center; margin-top:6px; font-size:11.5px;">
+          Sertifikat PDF berisi rincian nilai TWK, TIU, TKP, status ambang batas, dan nomor seri verifikasi.
+        </p>
+
+        <div class="nav-row" style="margin-top:12px;">
+          <button id="toggle-review-btn">🔍 Lihat Pembahasan</button>
+          <button id="restart-btn" class="btn-primary">↻ Ujian Ulang</button>
+        </div>
+      </div>
+
+      <div id="review-card" class="card hidden">
+        <h3 style="margin-bottom:10px;">Pembahasan & Kunci Jawaban</h3>
+        <div id="review-list"></div>
+      </div>
+    </section>
   </div>
 
   <script>
+    // =========================================================================
+    // KONFIGURASI MONETAG DIRECT LINK
+    // Ganti URL di bawah ini dengan Direct Link Monetag Anda (mis. https://uplcm.com/...)
+    // =========================================================================
+    const MONETAG_DIRECT_LINK = "https://uplcm.com/4/8654321";
+
+    function openMonetagLink() {
+      if (!MONETAG_DIRECT_LINK) return;
+      try {
+        window.open(MONETAG_DIRECT_LINK, "_blank", "noopener,noreferrer");
+      } catch (_) {}
+    }
+
     const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
     if (tg) {
       tg.ready();
@@ -303,338 +437,767 @@
     }
 
     const tgUser = tg && tg.initDataUnsafe && tg.initDataUnsafe.user ? tg.initDataUnsafe.user : null;
-    const userId = tgUser ? String(tgUser.id) : "guest";
-    const displayName = tgUser
-      ? [tgUser.first_name, tgUser.last_name].filter(Boolean).join(" ") + (tgUser.username ? ` (@${tgUser.username})` : "")
-      : "Pemain Tamu";
+    if (tgUser) {
+      const fullName = [tgUser.first_name, tgUser.last_name].filter(Boolean).join(" ");
+      document.getElementById("input-nama").value = fullName;
+    }
 
-    document.getElementById("user-name").textContent = displayName;
-
-    const STORAGE_KEY = `tma_kuis_hard_v1_${userId}`;
-    const todayStr = new Date().toISOString().slice(0, 10);
-    const QUESTIONS_PER_SESSION = 15;
-
-    let state = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null") || {
-      coins: 0,
-      streak: 0,
-      lastPlayDate: null
+    const FORMASI_RULES = {
+      umum: {
+        label: "Formasi Umum",
+        twkMin: 65,
+        tiuMin: 80,
+        tkpMin: 166,
+        totalMin: 311,
+        desc: "Wajib memenuhi ketiga ambang batas: TWK ≥ 65, TIU ≥ 80, dan TKP ≥ 166."
+      },
+      cumlaude: {
+        label: "Lulusan Terbaik (Cumlaude)",
+        twkMin: 0,
+        tiuMin: 85,
+        tkpMin: 0,
+        totalMin: 311,
+        desc: "Nilai kumulatif SKD paling rendah 311 dan nilai TIU paling rendah 85."
+      },
+      diaspora: {
+        label: "Diaspora",
+        twkMin: 0,
+        tiuMin: 85,
+        tkpMin: 0,
+        totalMin: 311,
+        desc: "Nilai kumulatif SKD paling rendah 311 dan nilai TIU paling rendah 85."
+      },
+      disabilitas: {
+        label: "Penyandang Disabilitas",
+        twkMin: 0,
+        tiuMin: 60,
+        tkpMin: 0,
+        totalMin: 286,
+        desc: "Nilai kumulatif SKD paling rendah 286 dan nilai TIU paling rendah 60."
+      },
+      afirmasi: {
+        label: "Putra/Putri Papua & Kalimantan",
+        twkMin: 0,
+        tiuMin: 60,
+        tkpMin: 0,
+        totalMin: 286,
+        desc: "Nilai kumulatif SKD paling rendah 286 dan nilai TIU paling rendah 60."
+      }
     };
 
-    function updateStreak() {
-      if (state.lastPlayDate === todayStr) return;
-      const yesterday = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
-      state.streak = state.lastPlayDate === yesterday ? state.streak + 1 : 1;
-      state.lastPlayDate = todayStr;
-      saveState();
+    function renderPgPreview() {
+      const key = document.getElementById("select-formasi").value;
+      const r = FORMASI_RULES[key];
+      document.getElementById("pg-preview").innerHTML = `
+        <div style="font-weight:700; color:#e0f2fe;">Ambang Batas — ${r.label}</div>
+        <div class="muted" style="margin-top:3px;">${r.desc}</div>
+        <div class="pg-grid">
+          <div class="pg-pill"><span>TWK</span><strong>${r.twkMin ? "≥ " + r.twkMin : "Kumulatif"}</strong></div>
+          <div class="pg-pill"><span>TIU</span><strong>≥ ${r.tiuMin}</strong></div>
+          <div class="pg-pill"><span>TKP / Total</span><strong>${r.tkpMin ? "≥ " + r.tkpMin : "≥ " + r.totalMin}</strong></div>
+        </div>
+      `;
     }
 
-    function addCoins(amount) {
-      state.coins += amount;
-      saveState();
-      const badge = document.getElementById("coin-badge");
-      badge.classList.remove("coin-pop");
-      void badge.offsetWidth;
-      badge.classList.add("coin-pop");
-    }
+    document.getElementById("select-formasi").addEventListener("change", renderPgPreview);
+    renderPgPreview();
 
-    function saveState() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      document.getElementById("coin-count").textContent = state.coins;
-      document.getElementById("streak-info").textContent = `🔥 Streak: ${state.streak} hari`;
-    }
-
-    // Bank soal tingkat menengah-sulit (lebih dari 15 soal agar variasi tinggi)
-    const bankSoal = [
+    // Bank soal inti TWK, TIU, TKP (5 pilihan A-E standar CAT BKN)
+    const CORE_TWK = [
       {
-        cat: "DERET KOMPLEKS",
-        q: "Lanjutkan deret: 3, 5, 9, 17, 33, ...",
-        opts: ["49", "57", "65", "66"],
-        ans: 2,
-        exp: "Selisih tiap suku dikali 2: +2, +4, +8, +16, maka berikutnya +32 (33 + 32 = 65)."
-      },
-      {
-        cat: "PENALARAN LOGIKA",
-        q: "Jika semua X adalah Y, dan sebagian Y bukan Z, maka kesimpulan yang PASTI benar adalah...",
+        subtes: "TWK",
+        q: "Seorang pejabat pengadaan barang ditawari komisi oleh vendor pemenang tender sebagai ucapan terima kasih setelah kontrak ditandatangani. Sikap yang paling sesuai dengan nilai integritas adalah...",
         opts: [
-          "Sebagian X bukan Z",
-          "Tidak ada X yang merupakan Z",
-          "Sebagian Y adalah X",
-          "Semua Z bukan X"
-        ],
-        ans: 2,
-        exp: "Karena semua anggota X berada di dalam himpunan Y, sebagian anggota Y pasti merupakan X."
-      },
-      {
-        cat: "ALJABAR & PERSAMAAN",
-        q: "Jika 3a + 2b = 26 dan a - b = 2, berapakah nilai a + b?",
-        opts: ["8", "10", "12", "14"],
-        ans: 1,
-        exp: "Dari a = b + 2, substitusi ke 3(b+2) + 2b = 26 -> 5b + 6 = 26 -> b = 4, a = 6. Maka a + b = 10."
-      },
-      {
-        cat: "DERET BERTINGKAT",
-        q: "Tentukan angka berikutnya: 2, 6, 12, 20, 30, ...",
-        opts: ["36", "40", "42", "48"],
-        ans: 2,
-        exp: "Pola n × (n+1): 1×2, 2×3, 3×4, 4×5, 5×6, berikutnya 6×7 = 42."
-      },
-      {
-        cat: "ANALOGI VERBAL",
-        q: "ARSIP : SEJARAH = ...",
-        opts: [
-          "Kamus : Kata",
-          "Fosfor : Cahaya",
-          "Memori : Masa Lalu",
-          "Peta : Kompas"
-        ],
-        ans: 2,
-        exp: "Arsip menyimpan rekaman sejarah; memori menyimpan rekaman masa lalu."
-      },
-      {
-        cat: "LOGIKA WAKTU",
-        q: "Lima tahun lalu, usia Budi 3 kali usia Ani. Lima tahun lagi, usia Budi 2 kali usia Ani. Berapa usia Budi sekarang?",
-        opts: ["20 tahun", "25 tahun", "35 tahun", "40 tahun"],
-        ans: 2,
-        exp: "Misal selisih usia tetap. Misal usia sekarang B dan A: (B-5)=3(A-5) dan (B+5)=2(A+5) -> A=15, B=35."
-      },
-      {
-        cat: "KOSAKATA TINGKAT LANJUT",
-        q: "Makna kata 'efemeral' yang paling tepat dalam konteks fenomena adalah...",
-        opts: [
-          "Bersifat abadi dan sulit berubah",
-          "Berlangsung singkat atau sementara",
-          "Menimbulkan dampak luas secara bertahap",
-          "Sulit diprediksi arah pergerakannya"
+          "Menerima komisi tersebut karena proses tender sudah selesai secara sah",
+          "Menolak pemberian tersebut dengan tegas dan melaporkannya sebagai potensi gratifikasi",
+          "Menerima lalu membagikannya kepada staf di unit kerja",
+          "Meminta vendor menyalurkannya dalam bentuk fasilitas perjalanan dinas",
+          "Menyimpannya sementara sampai masa jabatan berakhir"
         ],
         ans: 1,
-        exp: "Efemeral berarti berumur pendek, sementara, atau cepat berlalu."
+        exp: "Setiap pemberian yang berhubungan dengan jabatan dan berlawanan dengan kewajiban termasuk gratifikasi yang wajib ditolak dan dilaporkan."
       },
       {
-        cat: "NUMERIK PERSENTASE",
-        q: "Harga suatu barang naik 25%, lalu turun 20% dari harga setelah kenaikan. Perubahan total harga dibanding harga awal adalah...",
+        subtes: "TWK",
+        q: "Dalam menghadapi arus informasi global yang berpotensi mengikis rasa cinta tanah air generasi muda, wujud bela negara yang paling tepat dilakukan ASN adalah...",
         opts: [
-          "Naik 5%",
-          "Turun 5%",
-          "Tetap (0%)",
-          "Naik 1%"
+          "Melarang seluruh penggunaan platform digital luar negeri di lingkungan kantor",
+          "Meningkatkan kualitas pelayanan publik, literasi digital, dan keteladanan etika kebangsaan",
+          "Membatasi interaksi masyarakat hanya pada kegiatan seremonial tahunan",
+          "Mengabaikan perkembangan teknologi agar budaya tradisional tidak terganggu",
+          "Mewajibkan hafalan teks sejarah tanpa penerapan di tempat kerja"
+        ],
+        ans: 1,
+        exp: "Bela negara bagi ASN diwujudkan melalui pengabdian profesional, pelayanan publik berkualitas, serta menjaga ketahanan ideologi dan informasi."
+      },
+      {
+        subtes: "TWK",
+        q: "Kalimat manakah yang penulisan dan strukturnya paling sesuai dengan kaidah Bahasa Indonesia baku?",
+        opts: [
+          "Kepada seluruh peserta seleksi diharapkan hadir tepat waktu di lokasi ujian.",
+          "Seluruh peserta seleksi diharapkan hadir tepat waktu di lokasi ujian.",
+          "Bagi para peserta-peserta seleksi diwajibkan membawa kartu ujian.",
+          "Peserta seleksi daripada instansi pusat harus melakukan registrasi ulang.",
+          "Dalam rapat kemarin membahas mengenai peningkatan kualitas layanan publik."
+        ],
+        ans: 1,
+        exp: "Kalimat efektif memiliki subjek dan predikat yang jelas tanpa preposisi ('Kepada', 'Bagi', 'Dalam') di awal subjek."
+      },
+      {
+        subtes: "TWK",
+        q: "Semboyan Bhinneka Tunggal Ika dalam kehidupan bernegara menuntut warga negara untuk...",
+        opts: [
+          "Menyeragamkan seluruh adat istiadat daerah demi persatuan nasional",
+          "Mengutamakan kepentingan kelompok mayoritas dalam setiap musyawarah",
+          "Menghormati perbedaan suku, agama, ras, dan antargolongan dalam bingkai NKRI",
+          "Memisahkan urusan sosial kemasyarakatan dari nilai-nilai kebangsaan",
+          "Membatasi mobilitas penduduk antarprovinsi untuk mencegah gesekan"
         ],
         ans: 2,
-        exp: "Misal 100 -> naik 25% jadi 125 -> turun 20% dari 125 (yaitu 25) menjadi 100. Kembali ke awal (0%)."
+        exp: "Bhinneka Tunggal Ika menegaskan persatuan dalam keberagaman tanpa menghilangkan identitas budaya masing-masing."
       },
       {
-        cat: "DERET HURUF & ANGKA",
-        q: "Lanjutkan seri: B4, E9, H16, K25, ...",
-        opts: ["M30", "N36", "O36", "N49"],
-        ans: 1,
-        exp: "Huruf melompat 2 huruf (B->E->H->K->N), angka adalah kuadrat berurutan (2², 3², 4², 5², 6² = 36)."
-      },
-      {
-        cat: "DEDUKSI LOGIKA",
-        q: "Jika hujan turun, jalanan basah. Jalanan tidak basah. Maka...",
+        subtes: "TWK",
+        q: "Menurut UUD NRI Tahun 1945, kedaulatan berada di tangan rakyat dan dilaksanakan menurut...",
         opts: [
-          "Hujan mungkin turun",
-          "Hujan tidak turun",
-          "Air menguap dengan cepat",
-          "Tidak dapat disimpulkan"
+          "Ketetapan Majelis Permusyawaratan Rakyat",
+          "Undang-Undang Dasar",
+          "Peraturan Pemerintah Pengganti Undang-Undang",
+          "Keputusan Presiden",
+          "Konvensi Ketatanegaraan"
         ],
         ans: 1,
-        exp: "Modus tollens: jika P maka Q; bukan Q; maka pasti bukan P (hujan tidak turun)."
+        exp: "Pasal 1 ayat (2) UUD NRI Tahun 1945 menyatakan: Kedaulatan berada di tangan rakyat dan dilaksanakan menurut Undang-Undang Dasar."
       },
       {
-        cat: "MATEMATIKA POLA",
-        q: "Berapakah digit satuan dari 7 pangkat 2027?",
-        opts: ["1", "3", "7", "9"],
-        ans: 1,
-        exp: "Satuan 7 berulang tiap 4 pangkat: 7, 9, 3, 1. 2027 dibagi 4 bersisa 3 -> digit satuan adalah 3."
-      },
-      {
-        cat: "ANTONIM AKADEMIK",
-        q: "Lawan kata (antonim) dari 'ambigu' adalah...",
-        opts: ["Samar", "Eksplisit", "Tersirat", "Ganda"],
-        ans: 1,
-        exp: "Ambigu bermakna bermakna ganda/tidak jelas; antonimnya eksplisit (jelas dan tegas)."
-      },
-      {
-        cat: "PROBABILITAS & KOMBINATORIKA",
-        q: "Dari 6 orang yang saling berjabat tangan satu kali masing-masing dengan yang lain, berapa total jabat tangan yang terjadi?",
-        opts: ["12", "15", "18", "30"],
-        ans: 1,
-        exp: "Kombinasi 6 pilih 2: (6 × 5) / 2 = 15 jabat tangan."
-      },
-      {
-        cat: "DERET PERKALIAN",
-        q: "Lanjutkan deret: 1, 2, 6, 24, 120, ...",
-        opts: ["240", "360", "600", "720"],
-        ans: 3,
-        exp: "Pola faktorial (×2, ×3, ×4, ×5, berikutnya ×6): 120 × 6 = 720."
-      },
-      {
-        cat: "PENALARAN SPASIAL-LOGIS",
-        q: "Sebuah kubus dicat merah seluruh permukaannya lalu dipotong menjadi 27 kubus kecil berukuran sama. Berapa banyak kubus kecil yang terkena cat pada TEPAT 2 sisi?",
-        opts: ["6", "8", "12", "18"],
-        ans: 2,
-        exp: "Kubus kecil dengan tepat 2 sisi dicat berada di bagian tengah tiap rusuk (bukan sudut). Kubus punya 12 rusuk -> 12 buah."
-      },
-      {
-        cat: "LOGIKA PERNYATAAN",
-        q: "Rina lulus ujian hanya jika ia belajar. Diketahui Rina lulus ujian. Kesimpulan yang valid adalah...",
+        subtes: "TWK",
+        q: "Ketika kebijakan baru instansi menimbulkan keluhan masyarakat di daerah terpencil karena keterbatasan akses, tindakan pimpinan unit yang mencerminkan keadilan sosial adalah...",
         opts: [
-          "Rina pasti belajar",
-          "Rina mungkin tidak belajar",
-          "Semua peserta lulus ujian",
-          "Nilai ujian Rina sempurna"
+          "Menunda layanan di daerah terpencil sampai infrastruktur selesai dibangun",
+          "Menyediakan mekanisme layanan jemput bola atau alternatif luring yang mudah diakses",
+          "Meminta masyarakat terpencil tetap mengikuti prosedur daring tanpa pengecualian",
+          "Mengalihkan seluruh anggaran layanan daerah ke kantor pusat",
+          "Menunggu keluhan mereda dengan sendirinya"
         ],
-        ans: 0,
-        exp: "'A hanya jika B' setara dengan 'Jika A maka B'. Karena A benar (lulus), maka B benar (belajar)."
+        ans: 1,
+        exp: "Keadilan sosial menuntut pemerataan akses pelayanan publik bagi seluruh lapisan masyarakat termasuk wilayah 3T."
       }
     ];
 
-    let sessionQuestions = [];
-    let currentIdx = 0;
-    let sessionScore = 0;
-    let answered = false;
-
-    function shuffle(arr) {
-      const copy = [...arr];
-      for (let i = copy.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [copy[i], copy[j]] = [copy[j], copy[i]];
+    const CORE_TIU = [
+      {
+        subtes: "TIU",
+        q: "Semua analis kebijakan wajib menguasai pengolahan data. Sebagian peserta bimbingan teknis adalah analis kebijakan. Kesimpulan yang paling tepat adalah...",
+        opts: [
+          "Semua peserta bimbingan teknis wajib menguasai pengolahan data",
+          "Sebagian peserta bimbingan teknis wajib menguasai pengolahan data",
+          "Tidak ada peserta bimbingan teknis yang menguasai pengolahan data",
+          "Semua yang menguasai pengolahan data adalah peserta bimbingan teknis",
+          "Sebagian analis kebijakan tidak wajib menguasai pengolahan data"
+        ],
+        ans: 1,
+        exp: "Sebagian peserta bimtek adalah analis kebijakan, dan semua analis kebijakan wajib menguasai pengolahan data."
+      },
+      {
+        subtes: "TIU",
+        q: "Tentukan bilangan selanjutnya pada deret: 5, 11, 23, 47, 95, ...",
+        opts: ["143", "189", "190", "191", "195"],
+        ans: 3,
+        exp: "Pola: (n × 2) + 1 -> (95 × 2) + 1 = 191."
+      },
+      {
+        subtes: "TIU",
+        q: "Suatu proyek arsip digital dapat diselesaikan oleh 15 orang dalam 24 hari. Setelah 8 hari bekerja, pekerjaan terhenti selama 4 hari karena gangguan server. Agar selesai tepat waktu, berapa tambahan pekerja yang dibutuhkan?",
+        opts: ["3 orang", "4 orang", "5 orang", "6 orang", "8 orang"],
+        ans: 2,
+        exp: "Sisa hari normal = 24 - 8 = 16 hari. Karena libur 4 hari, sisa waktu = 12 hari. Beban sisa = 15 × 16 = 240 orang-hari. Pekerja perlu = 240 / 12 = 20 orang -> tambahan 20 - 15 = 5 orang."
+      },
+      {
+        subtes: "TIU",
+        q: "Jika x = 3/8 dari 320 dan y = 35% dari 340, maka hubungan yang benar adalah...",
+        opts: ["x > y", "x < y", "x = y", "x = y + 1", "Tidak dapat ditentukan"],
+        ans: 0,
+        exp: "x = (3/8) × 320 = 120. y = 0,35 × 340 = 119. Jadi x > y."
+      },
+      {
+        subtes: "TIU",
+        q: "Enam peserta (A, B, C, D, E, F) duduk melingkar. A berhadapan dengan D. B duduk di sebelah kanan A. C tidak bersebelahan dengan D. Jika E duduk di antara D dan B, siapa yang duduk di antara A dan C?",
+        opts: ["B", "D", "E", "F", "C"],
+        ans: 3,
+        exp: "Susunan melingkar: A - B - E - D - F - C (atau simetrisnya); posisi F berada di antara A dan C."
+      },
+      {
+        subtes: "TIU",
+        q: "KONTRAKTOR : GEDUNG = ...",
+        opts: [
+          "Dokter : Stetoskop",
+          "Komponis : Simfoni",
+          "Pelukis : Kanvas",
+          "Hakim : Pengadilan",
+          "Penulis : Penerbit"
+        ],
+        ans: 1,
+        exp: "Kontraktor menghasilkan/membangun gedung; komponis menghasilkan/menciptakan simfoni."
+      },
+      {
+        subtes: "TIU",
+        q: "Harga sebuah perangkat kerja setelah mendapat diskon 20% adalah Rp640.000. Berapakah harga perangkat tersebut sebelum diskon?",
+        opts: ["Rp768.000", "Rp780.000", "Rp800.000", "Rp820.000", "Rp840.000"],
+        ans: 2,
+        exp: "80% × Harga Awal = 640.000 -> Harga Awal = 640.000 / 0,8 = Rp800.000."
       }
-      return copy;
-    }
+    ];
 
-    function startNewSession() {
-      sessionQuestions = shuffle(bankSoal).slice(0, QUESTIONS_PER_SESSION);
-      currentIdx = 0;
-      sessionScore = 0;
-      renderQuestion();
-    }
+    const CORE_TKP = [
+      {
+        subtes: "TKP",
+        q: "Saat Anda bertugas di loket pelayanan terpadu, seorang pemohon lanjut usia tampak kebingungan mengisi formulir digital di layar sentuh sementara antrean mulai memanjang. Tindakan paling tepat adalah...",
+        opts: [
+          "Memintanya meminta bantuan pemohon lain yang mengantre di belakangnya",
+          "Memandu pengisian secara ramah dan singkat sambil tetap menjaga kelancaran antrean",
+          "Menyuruhnya pulang terlebih dahulu untuk meminta bantuan keluarganya",
+          "Mengabaikannya agar antrean di belakang tidak protes",
+          "Menegurnya karena tidak mempelajari panduan sebelum datang ke kantor"
+        ],
+        scores: [3, 5, 2, 1, 1],
+        exp: "Pelayanan publik menuntut empati, responsivitas, dan solusi praktis tanpa mengorbankan ketertiban antrean."
+      },
+      {
+        subtes: "TKP",
+        q: "Instansi Anda menerapkan aplikasi persuratan elektronik baru. Beberapa rekan senior merasa kesulitan dan cenderung menunda disposisi surat. Langkah terbaik Anda adalah...",
+        opts: [
+          "Membuat panduan ringkas langkah demi langkah dan menawarkan pendampingan praktik langsung",
+          "Melaporkan keterlambatan mereka langsung kepada pimpinan pusat",
+          "Mengerjakan seluruh tugas mereka agar pekerjaan unit cepat selesai",
+          "Membiarkan saja karena setiap pegawai bertanggung jawab atas tugasnya",
+          "Mengusulkan agar instansi kembali memakai surat kertas sepenuhnya"
+        ],
+        scores: [5, 2, 3, 1, 1],
+        exp: "Adaptasi TIK dan jejaring kerja yang baik diwujudkan dengan memberdayakan rekan kerja melalui panduan praktis."
+      },
+      {
+        subtes: "TKP",
+        q: "Anda ditugaskan memimpin tim kecil lintas divisi yang anggotanya memiliki latar belakang budaya dan gaya komunikasi berbeda. Di awal rapat terjadi perdebatan tajam. Sikap Anda adalah...",
+        opts: [
+          "Menghentikan rapat dan mengambil seluruh keputusan secara sepihak",
+          "Memfasilitasi diskusi dengan aturan komunikasi saling menghormati dan menyatukan fokus pada target bersama",
+          "Memihak anggota yang berasal dari divisi yang sama dengan Anda",
+          "Menunda proyek sampai anggota tim berdamai sendiri",
+          "Mengganti anggota tim yang berbeda pendapat"
+        ],
+        scores: [2, 5, 1, 2, 1],
+        exp: "Kemampuan sosial budaya dan jejaring kerja terlihat saat mampu mengelola perbedaan menjadi kolaborasi produktif."
+      },
+      {
+        subtes: "TKP",
+        q: "Di grup percakapan lingkungan tempat tinggal Anda, seseorang membagikan tautan artikel provokatif yang menyudutkan kelompok tertentu. Sikap Anda adalah...",
+        opts: [
+          "Ikut meneruskan pesan tersebut ke grup lain agar ramai dibahas",
+          "Mengingatkan secara santun untuk memverifikasi kebenaran informasi dan menjaga kerukunan bersama",
+          "Langsung keluar dari grup tanpa memberi penjelasan apa pun",
+          "Membalas dengan komentar emosional terhadap pengirim pesan",
+          "Diam saja meski pesan tersebut memicu ketegangan warga"
+        ],
+        scores: [1, 5, 3, 1, 2],
+        exp: "Anti-radikalisme di ruang digital dilakukan dengan meredam provokasi secara bijak dan mengajak literasi fakta."
+      },
+      {
+        subtes: "TKP",
+        q: "Menjelang akhir jam kerja, atasan meminta revisi laporan penting untuk rapat besok pagi, padahal Anda sudah berjanji menghadiri acara keluarga. Sikap Anda adalah...",
+        opts: [
+          "Menolak permintaan atasan karena sudah melewati jam kerja",
+          "Menyelesaikan revisi laporan terlebih dahulu secara optimal lalu mengomunikasikan keterlambatan kepada keluarga dengan baik",
+          "Mengerjakan revisi seadanya agar bisa segera pulang",
+          "Menyerahkan tugas tersebut kepada rekan magang tanpa pengawasan",
+          "Mematikan ponsel agar tidak dihubungi atasan"
+        ],
+        scores: [1, 5, 2, 1, 1],
+        exp: "Profesionalisme mengutamakan tanggung jawab pekerjaan mendesak dengan komunikasi yang baik kepada pihak terkait."
+      },
+      {
+        subtes: "TKP",
+        q: "Anda menemukan celah keamanan kecil pada sistem pendataan internal yang berpotensi membuat data pengguna dapat diakses pihak tidak berwenang. Tindakan Anda adalah...",
+        opts: [
+          "Mencoba mengunduh data tersebut sebagai bukti pribadi",
+          "Segera melaporkan temuan tersebut secara resmi kepada tim TI/pimpinan unit tanpa menyebarluaskannya",
+          "Membagikan temuan tersebut di media sosial agar cepat diperbaiki",
+          "Mengabaikannya karena bukan tugas pokok jabatan Anda",
+          "Menunggu sampai terjadi kebocoran data terlebih dahulu"
+        ],
+        scores: [1, 5, 1, 2, 1],
+        exp: "Profesionalisme dan adaptasi TIK mencakup kepedulian terhadap keamanan informasi dan pelaporan melalui jalur resmi."
+      }
+    ];
 
-    function triggerCardAnimation() {
-      const card = document.getElementById("quiz-card");
-      card.classList.remove("anim-enter");
-      void card.offsetWidth;
-      card.classList.add("anim-enter");
-    }
+    // Generator variasi soal dinamis agar mampu membentuk 110 soal CAT SKD penuh tanpa soal kembar persis
+    function buildQuestionSet(mode) {
+      const counts = mode === "full"
+        ? { twk: 30, tiu: 35, tkp: 45 }
+        : { twk: 6, tiu: 7, tkp: 9 };
 
-    function renderQuestion() {
-      answered = false;
-      triggerCardAnimation();
+      const list = [];
 
-      const statusEl = document.getElementById("status-msg");
-      const nextBtn = document.getElementById("next-btn");
-      statusEl.textContent = "";
-      statusEl.className = "status";
-      nextBtn.style.display = "none";
-
-      if (currentIdx >= sessionQuestions.length) {
-        renderSummary();
-        return;
+      // 1. Susun TWK
+      for (let i = 0; i < counts.twk; i++) {
+        const base = CORE_TWK[i % CORE_TWK.length];
+        const paket = Math.floor(i / CORE_TWK.length) + 1;
+        list.push({
+          ...base,
+          q: paket > 1 ? `[Studi Kasus TWK #${i + 1}] ${base.q}` : base.q
+        });
       }
 
-      const item = sessionQuestions[currentIdx];
-      document.getElementById("q-counter").textContent = `Soal ${currentIdx + 1} / ${sessionQuestions.length}`;
-      document.getElementById("q-category").textContent = item.cat;
-      document.getElementById("progress-fill").style.width = `${((currentIdx + 1) / sessionQuestions.length) * 100}%`;
+      // 2. Susun TIU (kombinasi soal inti + soal numerik/deret parametrik)
+      for (let i = 0; i < counts.tiu; i++) {
+        if (i < CORE_TIU.length) {
+          list.push({ ...CORE_TIU[i] });
+        } else {
+          const step = (i % 7) + 3;
+          const start = ((i * 4) % 19) + 5;
+          const s1 = start;
+          const s2 = s1 + step;
+          const s3 = s2 + step * 2;
+          const s4 = s3 + step * 3;
+          const correctVal = s4 + step * 4;
+          const opts = [
+            String(correctVal - step),
+            String(correctVal),
+            String(correctVal + step),
+            String(correctVal + step * 2),
+            String(s4 + step * 3)
+          ];
+          list.push({
+            subtes: "TIU",
+            q: `Tentukan suku berikutnya dari barisan aritmetika bertingkat: ${s1}, ${s2}, ${s3}, ${s4}, ...`,
+            opts,
+            ans: 1,
+            exp: `Selisih antar suku bertambah kelipatan ${step} (+${step}, +${step * 2}, +${step * 3}, berikutnya +${step * 4}), sehingga ${s4} + ${step * 4} = ${correctVal}.`
+          });
+        }
+      }
+
+      // 3. Susun TKP
+      for (let i = 0; i < counts.tkp; i++) {
+        const base = CORE_TKP[i % CORE_TKP.length];
+        const paket = Math.floor(i / CORE_TKP.length) + 1;
+        list.push({
+          ...base,
+          q: paket > 1 ? `[Situasi Kerja TKP #${i + 1}] ${base.q}` : base.q
+        });
+      }
+
+      return list;
+    }
+
+    let examState = {
+      nama: "",
+      instansi: "",
+      formasiKey: "umum",
+      mode: "full",
+      questions: [],
+      answers: [],
+      currentIdx: 0,
+      secondsLeft: 6000,
+      timerId: null
+    };
+
+    function formatClock(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+    }
+
+    function showScreen(id) {
+      ["screen-setup", "screen-exam", "screen-result"].forEach(s => {
+        document.getElementById(s).classList.add("hidden");
+      });
+      document.getElementById(id).classList.remove("hidden");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    document.getElementById("start-exam-btn").onclick = () => {
+      const namaInput = document.getElementById("input-nama").value.trim();
+      const instansiInput = document.getElementById("input-instansi").value.trim();
+      const formasiKey = document.getElementById("select-formasi").value;
+      const mode = document.getElementById("select-mode").value;
+
+      examState.nama = namaInput || "Peserta Simulasi CAT";
+      examState.instansi = instansiInput || "Instansi Pemerintah (Simulasi)";
+      examState.formasiKey = formasiKey;
+      examState.mode = mode;
+      examState.questions = buildQuestionSet(mode);
+      examState.answers = new Array(examState.questions.length).fill(null);
+      examState.currentIdx = 0;
+      examState.secondsLeft = mode === "full" ? 100 * 60 : 20 * 60;
+
+      document.getElementById("exam-formasi-label").textContent =
+        FORMASI_RULES[formasiKey].label.toUpperCase();
+
+      showScreen("screen-exam");
+      renderExamQuestion();
+      renderNumberGrid();
+      startExamClock();
+    };
+
+    function startExamClock() {
+      if (examState.timerId) clearInterval(examState.timerId);
+      const timerEl = document.getElementById("exam-timer");
+      timerEl.textContent = `⏱️ ${formatClock(examState.secondsLeft)}`;
+
+      examState.timerId = setInterval(() => {
+        examState.secondsLeft -= 1;
+        timerEl.textContent = `⏱️ ${formatClock(Math.max(0, examState.secondsLeft))}`;
+        if (examState.secondsLeft <= 0) {
+          clearInterval(examState.timerId);
+          finishExam();
+        }
+      }, 1000);
+    }
+
+    function updateAnsweredCount() {
+      const answered = examState.answers.filter(a => a !== null).length;
+      document.getElementById("exam-progress-text").textContent =
+        `Dijawab: ${answered} / ${examState.questions.length}`;
+    }
+
+    function renderExamQuestion() {
+      const idx = examState.currentIdx;
+      const item = examState.questions[idx];
+      updateAnsweredCount();
+
+      document.getElementById("q-subtes-badge").textContent =
+        `${item.subtes} • SOAL NO. ${idx + 1} DARI ${examState.questions.length}`;
+      document.getElementById("q-subtes-info").textContent =
+        item.subtes === "TKP" ? "Skala Poin 1 – 5" : "Benar +5 • Salah 0";
       document.getElementById("q-text").textContent = item.q;
 
       const box = document.getElementById("options-box");
       box.innerHTML = "";
 
-      item.opts.forEach((opt, i) => {
+      item.opts.forEach((optText, optIdx) => {
         const btn = document.createElement("button");
-        btn.textContent = `${String.fromCharCode(65 + i)}. ${opt}`;
-        btn.onclick = () => handleAnswer(i, item, btn, box);
+        btn.className = "opt-btn" + (examState.answers[idx] === optIdx ? " opt-selected" : "");
+        btn.textContent = `${String.fromCharCode(65 + optIdx)}. ${optText}`;
+        btn.onclick = () => {
+          examState.answers[idx] = optIdx;
+          renderExamQuestion();
+          renderNumberGrid();
+        };
         box.appendChild(btn);
       });
+
+      document.getElementById("prev-btn").disabled = idx === 0;
+      document.getElementById("next-btn").textContent =
+        idx === examState.questions.length - 1 ? "Simpan Jawaban" : "Simpan & Lanjut →";
     }
 
-    function handleAnswer(chosen, item, clickedBtn, boxEl) {
-      if (answered) return;
-      answered = true;
-      updateStreak();
+    function renderNumberGrid() {
+      const grid = document.getElementById("num-grid");
+      grid.innerHTML = "";
+      examState.questions.forEach((_, i) => {
+        const btn = document.createElement("button");
+        btn.className = "num-item";
+        if (examState.answers[i] !== null) btn.classList.add("num-answered");
+        if (i === examState.currentIdx) btn.classList.add("num-active");
+        btn.textContent = i + 1;
+        btn.onclick = () => {
+          examState.currentIdx = i;
+          renderExamQuestion();
+          renderNumberGrid();
+        };
+        grid.appendChild(btn);
+      });
+    }
 
-      const allBtns = Array.from(boxEl.querySelectorAll("button"));
-      allBtns.forEach(b => (b.disabled = true));
-
-      const statusEl = document.getElementById("status-msg");
-      const nextBtn = document.getElementById("next-btn");
-
-      if (chosen === item.ans) {
-        sessionScore += 1;
-        addCoins(15);
-        clickedBtn.classList.add("opt-correct");
-        statusEl.innerHTML = `✅ Tepat sekali! <strong>+15 Koin</strong>. ${item.exp}`;
-        statusEl.className = "status win";
-      } else {
-        clickedBtn.classList.add("opt-wrong");
-        clickedBtn.classList.add("opt-shake");
-        if (allBtns[item.ans]) {
-          allBtns[item.ans].classList.add("opt-correct");
-        }
-        statusEl.innerHTML = `❌ Kurang tepat. Jawaban: <strong>${String.fromCharCode(65 + item.ans)}. ${item.opts[item.ans]}</strong> — ${item.exp}`;
-        statusEl.className = "status lose";
+    document.getElementById("prev-btn").onclick = () => {
+      if (examState.currentIdx > 0) {
+        examState.currentIdx -= 1;
+        renderExamQuestion();
+        renderNumberGrid();
       }
-
-      nextBtn.textContent = currentIdx + 1 === sessionQuestions.length
-        ? "Lihat Hasil Sesi →"
-        : "Lanjut ke Soal Berikutnya →";
-      nextBtn.style.display = "block";
-    }
-
-    function renderSummary() {
-      document.getElementById("q-counter").textContent = `Selesai (${sessionQuestions.length} Soal)`;
-      document.getElementById("q-category").textContent = "RINGKASAN SESI";
-      document.getElementById("progress-fill").style.width = "100%";
-      document.getElementById("q-text").innerHTML = `
-        <div class="summary-box">
-          <div class="muted">Skor Jawaban Benar</div>
-          <div class="summary-score">${sessionScore} / ${sessionQuestions.length}</div>
-          <p class="muted">Terus pertahankan streak harian dan kumpulkan koin untuk fitur/bonus berikutnya.</p>
-        </div>
-      `;
-      document.getElementById("options-box").innerHTML = "";
-      document.getElementById("status-msg").textContent = "";
-
-      const nextBtn = document.getElementById("next-btn");
-      nextBtn.textContent = "Main Sesi Baru (15 Soal Acak) ↻";
-      nextBtn.style.display = "block";
-      nextBtn.onclick = startNewSession;
-    }
+    };
 
     document.getElementById("next-btn").onclick = () => {
-      if (currentIdx < sessionQuestions.length) {
-        currentIdx += 1;
-        renderQuestion();
+      if (examState.currentIdx < examState.questions.length - 1) {
+        examState.currentIdx += 1;
+        renderExamQuestion();
+        renderNumberGrid();
       }
     };
 
-    document.getElementById("boost-btn").onclick = () => {
-      addCoins(30);
-      const statusEl = document.getElementById("status-msg");
-      statusEl.innerHTML = "⚡ Bonus <strong>+30 Koin</strong> berhasil diklaim!";
-      statusEl.className = "status win";
+    document.getElementById("finish-btn").onclick = () => {
+      const unanswered = examState.answers.filter(a => a === null).length;
+      const ok = confirm(
+        unanswered > 0
+          ? `Masih ada ${unanswered} soal belum dijawab. Yakin ingin mengakhiri ujian CAT sekarang?`
+          : "Yakin ingin mengakhiri ujian CAT dan melihat hasil nilai?"
+      );
+      if (ok) finishExam();
     };
 
-    const refInput = document.getElementById("ref-link");
-    refInput.value = `https://t.me/NamaBotAnda?start=ref_${userId}`;
+    let lastResultData = null;
 
-    document.getElementById("copy-ref-btn").onclick = () => {
-      navigator.clipboard.writeText(refInput.value).then(() => {
-        if (tg && tg.showPopup) {
-          tg.showPopup({
-            title: "Tersalin",
-            message: "Tautan referral berhasil disalin ke clipboard.",
-            buttons: [{ type: "ok" }]
-          });
-        } else {
-          alert("Tautan referral berhasil disalin!");
+    function finishExam() {
+      if (examState.timerId) clearInterval(examState.timerId);
+
+      let twk = 0;
+      let tiu = 0;
+      let tkp = 0;
+      let twkMax = 0;
+      let tiuMax = 0;
+      let tkpMax = 0;
+
+      examState.questions.forEach((q, idx) => {
+        const chosen = examState.answers[idx];
+        if (q.subtes === "TWK") {
+          twkMax += 5;
+          if (chosen === q.ans) twk += 5;
+        } else if (q.subtes === "TIU") {
+          tiuMax += 5;
+          if (chosen === q.ans) tiu += 5;
+        } else if (q.subtes === "TKP") {
+          tkpMax += 5;
+          if (chosen !== null) tkp += q.scores[chosen];
         }
       });
+
+      const total = twk + tiu + tkp;
+      const totalMax = twkMax + tiuMax + tkpMax;
+      const rule = FORMASI_RULES[examState.formasiKey];
+
+      // Skala kelulusan menyesuaikan mode (penuh 110 soal vs simulasi cepat 22 soal)
+      const scale = examState.mode === "full" ? 1 : 0.2;
+      const reqTwk = Math.round(rule.twkMin * scale);
+      const reqTiu = Math.round(rule.tiuMin * scale);
+      const reqTkp = Math.round(rule.tkpMin * scale);
+      const reqTotal = Math.round(rule.totalMin * scale);
+
+      const passTwk = twk >= reqTwk;
+      const passTiu = tiu >= reqTiu;
+      const passTkp = tkp >= reqTkp;
+      const passTotal = total >= reqTotal;
+      const passedAll = passTwk && passTiu && passTkp && passTotal;
+
+      lastResultData = {
+        nama: examState.nama,
+        instansi: examState.instansi,
+        formasiLabel: rule.label,
+        modeLabel: examState.mode === "full" ? "Standar Resmi (110 Soal)" : "Simulasi Cepat (22 Soal)",
+        twk, tiu, tkp, total,
+        twkMax, tiuMax, tkpMax, totalMax,
+        reqTwk, reqTiu, reqTkp, reqTotal,
+        passedAll,
+        certCode: "SKD-" + Date.now().toString(36).toUpperCase(),
+        dateStr: new Date().toLocaleDateString("id-ID", { day: "2-digit", month: "long", year: "numeric" })
+      };
+
+      document.getElementById("res-nama").textContent = lastResultData.nama;
+      document.getElementById("res-formasi").textContent =
+        `${lastResultData.formasiLabel} • ${lastResultData.modeLabel}`;
+
+      const banner = document.getElementById("res-status-banner");
+      if (passedAll) {
+        banner.className = "status-pass";
+        banner.textContent = "✅ MEMENUHI NILAI AMBANG BATAS (LULUS PASSING GRADE)";
+      } else {
+        banner.className = "status-fail";
+        banner.textContent = "⚠️ BELUM MEMENUHI NILAI AMBANG BATAS FORMASI";
+      }
+
+      document.getElementById("res-tbody").innerHTML = `
+        <tr>
+          <td><strong>TWK</strong></td>
+          <td>${twk} / ${twkMax}</td>
+          <td>${reqTwk > 0 ? "≥ " + reqTwk : "-"}</td>
+          <td>${passTwk ? "✅ Lulus" : "❌ Kurang"}</td>
+        </tr>
+        <tr>
+          <td><strong>TIU</strong></td>
+          <td>${tiu} / ${tiuMax}</td>
+          <td>≥ ${reqTiu}</td>
+          <td>${passTiu ? "✅ Lulus" : "❌ Kurang"}</td>
+        </tr>
+        <tr>
+          <td><strong>TKP</strong></td>
+          <td>${tkp} / ${tkpMax}</td>
+          <td>${reqTkp > 0 ? "≥ " + reqTkp : "-"}</td>
+          <td>${passTkp ? "✅ Lulus" : "❌ Kurang"}</td>
+        </tr>
+        <tr>
+          <td><strong>TOTAL SKOR</strong></td>
+          <td><strong>${total} / ${totalMax}</strong></td>
+          <td>≥ ${reqTotal}</td>
+          <td><strong>${passedAll ? "MEMENUHI" : "BELUM"}</strong></td>
+        </tr>
+      `;
+
+      renderReviewList();
+      showScreen("screen-result");
+    }
+
+    function renderReviewList() {
+      const container = document.getElementById("review-list");
+      container.innerHTML = "";
+
+      examState.questions.forEach((q, idx) => {
+        const chosen = examState.answers[idx];
+        const chosenText = chosen !== null
+          ? `${String.fromCharCode(65 + chosen)}. ${q.opts[chosen]}`
+          : "Tidak dijawab";
+
+        let keyInfo = "";
+        if (q.subtes === "TKP") {
+          const bestIdx = q.scores.indexOf(5);
+          const gotScore = chosen !== null ? q.scores[chosen] : 0;
+          keyInfo = `Poin Anda: <strong>${gotScore}/5</strong> • Opsi Poin 5: <strong>${String.fromCharCode(65 + bestIdx)}. ${q.opts[bestIdx]}</strong>`;
+        } else {
+          const isOk = chosen === q.ans;
+          keyInfo = `${isOk ? "✅ Benar (+5)" : "❌ Salah (0)"} • Kunci: <strong>${String.fromCharCode(65 + q.ans)}. ${q.opts[q.ans]}</strong>`;
+        }
+
+        const div = document.createElement("div");
+        div.className = "review-item";
+        div.innerHTML = `
+          <div style="font-weight:700; color:#38bdf8;">No. ${idx + 1} (${q.subtes})</div>
+          <div style="margin:4px 0 6px;">${q.q}</div>
+          <div style="color:#cbd5e1;">Jawaban Anda: ${chosenText}</div>
+          <div style="margin-top:3px;">${keyInfo}</div>
+          <div style="color:#94a3b8; margin-top:4px;"><em>Pembahasan: ${q.exp}</em></div>
+        `;
+        container.appendChild(div);
+      });
+    }
+
+    // =========================================================================
+    // TOMBOL DOWNLOAD SERTIFIKAT PDF A4 + TRIGGER DIRECT LINK MONETAG
+    // =========================================================================
+    document.getElementById("download-cert-btn").onclick = () => {
+      if (!lastResultData) return;
+
+      // 1. Buka Direct Link Monetag saat peserta mengunduh sertifikat
+      openMonetagLink();
+
+      // 2. Generate Sertifikat PDF A4 menggunakan jsPDF
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({ orientation: "landscape", unit: "mm", format: "a4" });
+      const d = lastResultData;
+
+      // Bingkai luar & dalam elegan
+      doc.setDrawColor(15, 23, 42);
+      doc.setLineWidth(1.4);
+      doc.rect(10, 10, 277, 190);
+      doc.setDrawColor(56, 189, 248);
+      doc.setLineWidth(0.6);
+      doc.rect(14, 14, 269, 182);
+
+      // Header Sertifikat
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(12);
+      doc.setTextColor(71, 85, 105);
+      doc.text("SIMULASI COMPUTER ASSISTED TEST (CAT) — SELEKSI KOMPETENSI DASAR", 148.5, 28, { align: "center" });
+
+      doc.setFontSize(24);
+      doc.setTextColor(15, 23, 42);
+      doc.text("SERTIFIKAT HASIL UJIAN SKD", 148.5, 40, { align: "center" });
+
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(11);
+      doc.setTextColor(100, 116, 139);
+      doc.text(`Nomor Seri: ${d.certCode}  |  Tanggal Ujian: ${d.dateStr}`, 148.5, 48, { align: "center" });
+
+      // Identitas Peserta
+      doc.setFontSize(12);
+      doc.setTextColor(51, 65, 85);
+      doc.text("Diberikan kepada peserta simulasi:", 148.5, 61, { align: "center" });
+
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(22);
+      doc.setTextColor(2, 132, 199);
+      doc.text(d.nama.toUpperCase(), 148.5, 72, { align: "center" });
+
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(11.5);
+      doc.setTextColor(30, 41, 59);
+      doc.text(`Formasi Pilihan: ${d.formasiLabel}   |   Target: ${d.instansi}`, 148.5, 81, { align: "center" });
+      doc.text(`Mode Ujian: ${d.modeLabel}`, 148.5, 88, { align: "center" });
+
+      // Tabel Rincian Nilai
+      const startX = 48;
+      const startY = 98;
+      const colW = [65, 45, 45, 46];
+      const rowH = 11;
+
+      const headers = ["Subtes SKD", "Skor Diperoleh", "Ambang Batas", "Keterangan"];
+      doc.setFillColor(15, 23, 42);
+      doc.rect(startX, startY, colW.reduce((a, b) => a + b, 0), rowH, "F");
+      doc.setTextColor(255, 255, 255);
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(11);
+
+      let curX = startX;
+      headers.forEach((h, i) => {
+        doc.text(h, curX + 4, startY + 7.5);
+        curX += colW[i];
+      });
+
+      const rows = [
+        ["Tes Wawasan Kebangsaan (TWK)", `${d.twk} / ${d.twkMax}`, d.reqTwk > 0 ? `Min. ${d.reqTwk}` : "Kumulatif", d.twk >= d.reqTwk ? "MEMENUHI" : "BELUM"],
+        ["Tes Intelegensi Umum (TIU)", `${d.tiu} / ${d.tiuMax}`, `Min. ${d.reqTiu}`, d.tiu >= d.reqTiu ? "MEMENUHI" : "BELUM"],
+        ["Tes Karakteristik Pribadi (TKP)", `${d.tkp} / ${d.tkpMax}`, d.reqTkp > 0 ? `Min. ${d.reqTkp}` : "Kumulatif", d.tkp >= d.reqTkp ? "MEMENUHI" : "BELUM"],
+        ["TOTAL NILAI SKD", `${d.total} / ${d.totalMax}`, `Min. ${d.reqTotal}`, d.passedAll ? "LULUS AMBANG BATAS" : "BELUM LULUS"]
+      ];
+
+      rows.forEach((r, rIdx) => {
+        const y = startY + rowH * (rIdx + 1);
+        doc.setFillColor(rIdx === 3 ? 224 : 248, rIdx === 3 ? 242 : 250, rIdx === 3 ? 254 : 252);
+        doc.rect(startX, y, colW.reduce((a, b) => a + b, 0), rowH, "F");
+        doc.setDrawColor(203, 213, 225);
+        doc.rect(startX, y, colW.reduce((a, b) => a + b, 0), rowH, "S");
+
+        doc.setFont("helvetica", rIdx === 3 ? "bold" : "normal");
+        doc.setTextColor(15, 23, 42);
+        let x = startX;
+        r.forEach((cell, cIdx) => {
+          doc.text(cell, x + 4, y + 7.5);
+          x += colW[cIdx];
+        });
+      });
+
+      // Status Akhir & Footer Verifikasi
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(13);
+      doc.setTextColor(d.passedAll ? 22 : 185, d.passedAll ? 163 : 28, d.passedAll ? 74 : 28);
+      doc.text(
+        d.passedAll
+          ? "STATUS AKHIR: MEMENUHI NILAI AMBANG BATAS (PASSING GRADE)"
+          : "STATUS AKHIR: BELUM MEMENUHI NILAI AMBANG BATAS",
+        148.5,
+        162,
+        { align: "center" }
+      );
+
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(9.5);
+      doc.setTextColor(100, 116, 139);
+      doc.text(
+        "Dokumen ini diterbitkan otomatis oleh Sistem Simulasi CAT SKD CPNS Telegram Mini App sebagai bukti capaian latihan.",
+        148.5,
+        184,
+        { align: "center" }
+      );
+
+      const safeFileName = d.nama.replace(/[^a-zA-Z0-9_-]/g, "_");
+      doc.save(`Sertifikat_CAT_SKD_${safeFileName}.pdf`);
     };
 
-    saveState();
-    startNewSession();
+    document.getElementById("toggle-review-btn").onclick = () => {
+      openMonetagLink();
+      document.getElementById("review-card").classList.toggle("hidden");
+    };
+
+    document.getElementById("restart-btn").onclick = () => {
+      showScreen("screen-setup");
+    };
   </script>
 </body>
 </html>
